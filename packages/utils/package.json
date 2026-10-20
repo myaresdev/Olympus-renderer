@@ -1,0 +1,20 @@
+{
+  "name": "@olympus/utils",
+  "description": "Nitro utils module",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "GPL-3.0",
+  "scripts": {
+    "compile": "tsc --project ./tsconfig.json --noEmit false"
+  },
+  "main": "./index",
+  "dependencies": {
+    "@olympus/api": "1.0.0",
+    "pako": "^3.0.1",
+    "pixi.js": "^8.19.0",
+    "strip-json-comments": "^5.0.3"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

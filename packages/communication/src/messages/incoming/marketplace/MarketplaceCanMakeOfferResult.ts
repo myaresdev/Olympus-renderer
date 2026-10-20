@@ -1,0 +1,17 @@
+import { IMessageEvent } from '@olympus/api';
+import { MessageEvent } from '@olympus/events';
+import { MarketplaceCanMakeOfferResultParser } from '../../parser';
+
+
+export class MarketplaceCanMakeOfferResult extends MessageEvent implements IMessageEvent
+{
+    constructor(callBack: Function)
+    {
+        super(callBack, MarketplaceCanMakeOfferResultParser);
+    }
+
+    public getParser(): MarketplaceCanMakeOfferResultParser
+    {
+        return this.parser as MarketplaceCanMakeOfferResultParser;
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@olympus/session",
+  "description": "Nitro session module",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "GPL-3.0",
+  "scripts": {
+    "compile": "tsc --project ./tsconfig.json --noEmit false"
+  },
+  "main": "./index",
+  "dependencies": {
+    "@olympus/api": "1.0.0",
+    "@olympus/assets": "1.0.0",
+    "@olympus/communication": "1.0.0",
+    "@olympus/configuration": "1.0.0",
+    "@olympus/events": "1.0.0",
+    "@olympus/localization": "1.0.0",
+    "@olympus/utils": "1.0.0",
+    "pixi.js": "^8.19.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
