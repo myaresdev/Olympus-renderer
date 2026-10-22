@@ -25,7 +25,7 @@ class TestWrapper
     }
 }
 
-const writeLanding = (withScales: boolean, withAvatar = false) =>
+const writeLanding = (withScales: boolean, withAvatar = false, withLayout = false) =>
 {
     const writer = new BinaryWriter();
     writer.writeByte(1);
@@ -40,6 +40,7 @@ const writeLanding = (withScales: boolean, withAvatar = false) =>
         [ 120, 900, 130, 4 ].forEach((value) => writer.writeInt(value));
         writer.writeString('dance2');
     }
+    if(withLayout) writer.writeString('[{"x":1}]');
 
     return writer;
 };
@@ -69,7 +70,7 @@ describe('hotel view landing packet contract', () =>
         parser.parse(new TestWrapper(new BinaryReader(writeLanding(true).getBuffer())) as any);
 
         const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
-        expect(data.slice(-8, -5)).toEqual([ 150, 75, 100 ]);
+        expect(data.slice(-9, -6)).toEqual([ 150, 75, 100 ]);
         expect(data.slice(0, 4)).toEqual([ '#27afcf', 'left.png', 'right.png', '' ]);
     });
 
@@ -81,7 +82,17 @@ describe('hotel view landing packet contract', () =>
         expect(parser.scene).toMatchObject({ avatarX: 120, avatarY: 900, avatarScale: 130, avatarDirection: 4, avatarAnimation: 'dance2' });
 
         const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
-        expect(data.slice(-5)).toEqual([ 120, 900, 130, 4, 'dance2' ]);
+        expect(data.slice(-6, -1)).toEqual([ 120, 900, 130, 4, 'dance2' ]);
+        expect(parser.scene.hallOfFameLayout).toBe('');
+    });
+
+    it('reads the Hall of Fame layout appended last and sends it back last', () =>
+    {
+        const parser = new HotelViewLandingParser();
+        parser.flush();
+        parser.parse(new TestWrapper(new BinaryReader(writeLanding(true, true, true).getBuffer())) as any);
+        expect(parser.scene.hallOfFameLayout).toBe('[{"x":1}]');
+        expect(new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray().at(-1)).toBe('[{"x":1}]');
     });
 
     it('keeps the avatar where it always was when an older plugin sends no layer', () =>

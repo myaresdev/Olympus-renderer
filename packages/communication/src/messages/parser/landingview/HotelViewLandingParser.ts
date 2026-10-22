@@ -39,6 +39,8 @@ export interface IHotelViewLandingScene
     avatarScale: number;
     avatarDirection: number;
     avatarAnimation: string;
+    /** JSON array, one entry per Hall of Fame rank: position, scale, facing, animation. '' = the default strip. */
+    hallOfFameLayout: string;
     hallOfFameEnabled: boolean;
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
@@ -56,13 +58,13 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
     private _slots: IHotelViewLandingSlot[] = [];
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
         this._slots = [];
 
         return true;
@@ -97,7 +99,8 @@ export class HotelViewLandingParser implements IMessageParser
             avatarY: -1,
             avatarScale: 100,
             avatarDirection: 2,
-            avatarAnimation: ''
+            avatarAnimation: '',
+            hallOfFameLayout: ''
         };
 
         const count = wrapper.readInt();
@@ -162,6 +165,8 @@ export class HotelViewLandingParser implements IMessageParser
             this._scene.avatarDirection = wrapper.readInt();
             this._scene.avatarAnimation = wrapper.readString();
         }
+
+        if(wrapper.bytesAvailable) this._scene.hallOfFameLayout = wrapper.readString();
 
         return true;
     }
