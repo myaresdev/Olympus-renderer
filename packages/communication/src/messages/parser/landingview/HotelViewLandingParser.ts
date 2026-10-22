@@ -31,6 +31,9 @@ export interface IHotelViewLandingScene
     drapeY: number;
     hallOfFameX: number;
     hallOfFameY: number;
+    leftScale: number;
+    rightScale: number;
+    drapeScale: number;
     hallOfFameEnabled: boolean;
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
@@ -48,13 +51,13 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [] };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100 };
     private _slots: IHotelViewLandingSlot[] = [];
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [] };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100 };
         this._slots = [];
 
         return true;
@@ -81,7 +84,10 @@ export class HotelViewLandingParser implements IMessageParser
             hallOfFameEnabled: false,
             hallOfFameMode: 'latest_registered',
             hallOfFameCurrencyType: 0,
-            hallOfFameUsers: []
+            hallOfFameUsers: [],
+            leftScale: 100,
+            rightScale: 100,
+            drapeScale: 100
         };
 
         const count = wrapper.readInt();
@@ -128,6 +134,14 @@ export class HotelViewLandingParser implements IMessageParser
         this._scene.drapeY = wrapper.readInt();
         this._scene.hallOfFameX = wrapper.readInt();
         this._scene.hallOfFameY = wrapper.readInt();
+
+        // Scales were appended later: a plugin built before them stops here.
+        if(wrapper.bytesAvailable)
+        {
+            this._scene.leftScale = wrapper.readInt();
+            this._scene.rightScale = wrapper.readInt();
+            this._scene.drapeScale = wrapper.readInt();
+        }
 
         return true;
     }
