@@ -90,6 +90,8 @@ const makePreviewer = (category = RoomObjectCategory.FLOOR) => {
         _currentPreviewScale: RoomPreviewer.SCALE_NORMAL,
         // Object.create skips the constructor, so the field defaults have to be restated.
         _previewCanvasScale: 1,
+        _backgroundImageFocus: { x: 0.5, y: 0.5 },
+        _backgroundImageFollowsZoom: true,
         _previewCapabilities: {
             mode: 'none',
             canRotate: false,
@@ -142,7 +144,7 @@ describe('RoomPreviewer catalog controls', () => {
 
         previewer.previewCanvasScale = 2;
 
-        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 2, null, null);
+        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 2, null, null, false, true);
 
         // The auto-fit pass runs on every frame; before this scale existed it read a
         // literal 1 and pulled a zoomed stage straight back to room scale.
@@ -570,15 +572,23 @@ describe('RoomPreviewer catalog controls', () => {
         expect(zoomedFill.position.set).toHaveBeenLastCalledWith(-288, -174);
     });
 
+    it('keeps a fractional device-ratio scale instead of letting the room engine floor it to 1', () => {
+        const { previewer, roomEngine } = makePreviewer();
+
+        previewer.previewCanvasScale = 1.25;
+
+        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenLastCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 1.25, null, null, false, true);
+    });
+
     it('applies explicit zoom in and out without an automatic-size lock overriding the choice', () => {
         const { previewer, internals, roomEngine } = makePreviewer();
 
         previewer.zoomOut();
         expect(internals._currentPreviewNeedsZoomOut).toBe(true);
-        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenLastCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 0.5);
+        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenLastCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 0.5, null, null, false, true);
 
         previewer.zoomIn();
         expect(internals._currentPreviewNeedsZoomOut).toBe(false);
-        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenLastCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 1);
+        expect(roomEngine.setRoomInstanceRenderingCanvasScale).toHaveBeenLastCalledWith(77, RoomPreviewer.PREVIEW_CANVAS_ID, 1, null, null, false, true);
     });
 });

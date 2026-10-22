@@ -654,7 +654,7 @@ export class RoomPreviewer
     {
         if(!this.isRoomEngineReady) return;
 
-        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale, null, null);
+        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale, null, null, false, true);
     }
 
     public set addViewOffset(point: Point)
@@ -787,7 +787,7 @@ export class RoomPreviewer
                     // asked for 2 falls back to room scale rather than to a thumbnail.
                     if(this._roomEngine.getRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID) !== (this._previewCanvasScale / 2))
                     {
-                        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, (this._previewCanvasScale / 2), null, null);
+                        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, (this._previewCanvasScale / 2), null, null, false, true);
 
                         this._currentPreviewScale = RoomPreviewer.SCALE_SMALL;
                         this._currentPreviewNeedsZoomOut = true;
@@ -823,7 +823,7 @@ export class RoomPreviewer
                 {
                     if(this._roomEngine.getRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID) !== this._previewCanvasScale)
                     {
-                        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale, null, null);
+                        this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale, null, null, false, true);
 
                         this._currentPreviewScale = RoomPreviewer.SCALE_NORMAL;
                     }
@@ -851,7 +851,7 @@ export class RoomPreviewer
         {
             if(RoomPreviewer.ZOOM_ENABLED)
             {
-                this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale);
+                this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, this._previewCanvasScale, null, null, false, true);
             }
             else
             {
@@ -874,7 +874,7 @@ export class RoomPreviewer
         {
             if(RoomPreviewer.ZOOM_ENABLED)
             {
-                this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, (this._previewCanvasScale / 2));
+                this._roomEngine.setRoomInstanceRenderingCanvasScale(this._previewRoomId, RoomPreviewer.PREVIEW_CANVAS_ID, (this._previewCanvasScale / 2), null, null, false, true);
             }
             else
             {
