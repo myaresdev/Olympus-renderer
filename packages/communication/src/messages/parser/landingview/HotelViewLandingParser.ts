@@ -34,6 +34,11 @@ export interface IHotelViewLandingScene
     leftScale: number;
     rightScale: number;
     drapeScale: number;
+    avatarX: number;
+    avatarY: number;
+    avatarScale: number;
+    avatarDirection: number;
+    avatarAnimation: string;
     hallOfFameEnabled: boolean;
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
@@ -51,13 +56,13 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100 };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
     private _slots: IHotelViewLandingSlot[] = [];
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100 };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
         this._slots = [];
 
         return true;
@@ -87,7 +92,12 @@ export class HotelViewLandingParser implements IMessageParser
             hallOfFameUsers: [],
             leftScale: 100,
             rightScale: 100,
-            drapeScale: 100
+            drapeScale: 100,
+            avatarX: -1,
+            avatarY: -1,
+            avatarScale: 100,
+            avatarDirection: 2,
+            avatarAnimation: ''
         };
 
         const count = wrapper.readInt();
@@ -141,6 +151,16 @@ export class HotelViewLandingParser implements IMessageParser
             this._scene.leftScale = wrapper.readInt();
             this._scene.rightScale = wrapper.readInt();
             this._scene.drapeScale = wrapper.readInt();
+        }
+
+        // The own avatar layer came after the scales, same rule.
+        if(wrapper.bytesAvailable)
+        {
+            this._scene.avatarX = wrapper.readInt();
+            this._scene.avatarY = wrapper.readInt();
+            this._scene.avatarScale = wrapper.readInt();
+            this._scene.avatarDirection = wrapper.readInt();
+            this._scene.avatarAnimation = wrapper.readString();
         }
 
         return true;

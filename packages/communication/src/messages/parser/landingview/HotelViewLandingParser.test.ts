@@ -25,7 +25,7 @@ class TestWrapper
     }
 }
 
-const writeLanding = (withScales: boolean) =>
+const writeLanding = (withScales: boolean, withAvatar = false) =>
 {
     const writer = new BinaryWriter();
     writer.writeByte(1);
@@ -35,6 +35,11 @@ const writeLanding = (withScales: boolean) =>
     writer.writeInt(0);
     [ 10, 20, 30, 40, 50, 60, 70, 80 ].forEach((value) => writer.writeInt(value));
     if(withScales) [ 150, 75, 100 ].forEach((value) => writer.writeInt(value));
+    if(withAvatar)
+    {
+        [ 120, 900, 130, 4 ].forEach((value) => writer.writeInt(value));
+        writer.writeString('dance2');
+    }
 
     return writer;
 };
@@ -64,7 +69,26 @@ describe('hotel view landing packet contract', () =>
         parser.parse(new TestWrapper(new BinaryReader(writeLanding(true).getBuffer())) as any);
 
         const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
-        expect(data.slice(-3)).toEqual([ 150, 75, 100 ]);
+        expect(data.slice(-8, -5)).toEqual([ 150, 75, 100 ]);
         expect(data.slice(0, 4)).toEqual([ '#27afcf', 'left.png', 'right.png', '' ]);
+    });
+
+    it('reads the own avatar layer appended after the scales and sends it back last', () =>
+    {
+        const parser = new HotelViewLandingParser();
+        parser.flush();
+        expect(parser.parse(new TestWrapper(new BinaryReader(writeLanding(true, true).getBuffer())) as any)).toBe(true);
+        expect(parser.scene).toMatchObject({ avatarX: 120, avatarY: 900, avatarScale: 130, avatarDirection: 4, avatarAnimation: 'dance2' });
+
+        const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
+        expect(data.slice(-5)).toEqual([ 120, 900, 130, 4, 'dance2' ]);
+    });
+
+    it('keeps the avatar where it always was when an older plugin sends no layer', () =>
+    {
+        const parser = new HotelViewLandingParser();
+        parser.flush();
+        parser.parse(new TestWrapper(new BinaryReader(writeLanding(true).getBuffer())) as any);
+        expect(parser.scene).toMatchObject({ avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' });
     });
 });
