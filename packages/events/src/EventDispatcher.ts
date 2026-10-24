@@ -90,9 +90,9 @@ export class EventDispatcher implements IEventDispatcher
 
             catch (err)
             {
-                NitroLogger.error(err.stack);
+                NitroLogger.error(err instanceof Error ? (err.stack ?? err.message) : err);
 
-                return;
+                continue;
             }
         }
     }
