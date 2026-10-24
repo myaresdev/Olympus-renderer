@@ -25,7 +25,7 @@ class TestWrapper
     }
 }
 
-const writeLanding = (withScales: boolean, withAvatar = false, withLayout = false) =>
+const writeLanding = (withScales: boolean, withAvatar = false, withLayout = false, withSchedule = false) =>
 {
     const writer = new BinaryWriter();
     writer.writeByte(1);
@@ -41,6 +41,12 @@ const writeLanding = (withScales: boolean, withAvatar = false, withLayout = fals
         writer.writeString('dance2');
     }
     if(withLayout) writer.writeString('[{"x":1}]');
+    if(withSchedule)
+    {
+        writer.writeString('[{"from":"21:00","to":"06:00","background":"#0b1c3d"}]');
+        writer.writeInt(1761300000);
+        writer.writeString('Europe/Rome');
+    }
 
     return writer;
 };
@@ -70,7 +76,7 @@ describe('hotel view landing packet contract', () =>
         parser.parse(new TestWrapper(new BinaryReader(writeLanding(true).getBuffer())) as any);
 
         const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
-        expect(data.slice(-9, -6)).toEqual([ 150, 75, 100 ]);
+        expect(data.slice(-10, -7)).toEqual([ 150, 75, 100 ]);
         expect(data.slice(0, 4)).toEqual([ '#27afcf', 'left.png', 'right.png', '' ]);
     });
 
@@ -82,7 +88,7 @@ describe('hotel view landing packet contract', () =>
         expect(parser.scene).toMatchObject({ avatarX: 120, avatarY: 900, avatarScale: 130, avatarDirection: 4, avatarAnimation: 'dance2' });
 
         const data = new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray();
-        expect(data.slice(-6, -1)).toEqual([ 120, 900, 130, 4, 'dance2' ]);
+        expect(data.slice(-7, -2)).toEqual([ 120, 900, 130, 4, 'dance2' ]);
         expect(parser.scene.hallOfFameLayout).toBe('');
     });
 
@@ -92,7 +98,19 @@ describe('hotel view landing packet contract', () =>
         parser.flush();
         parser.parse(new TestWrapper(new BinaryReader(writeLanding(true, true, true).getBuffer())) as any);
         expect(parser.scene.hallOfFameLayout).toBe('[{"x":1}]');
-        expect(new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray().at(-1)).toBe('[{"x":1}]');
+        expect(new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray().at(-2)).toBe('[{"x":1}]');
+        expect(parser.scene.backgroundSchedule).toBe('');
+        expect(parser.clock).toEqual({ seconds: 0, timeZone: '' });
+    });
+
+    it('reads the background schedule and the hotel clock appended last, sending only the schedule back', () =>
+    {
+        const parser = new HotelViewLandingParser();
+        parser.flush();
+        parser.parse(new TestWrapper(new BinaryReader(writeLanding(true, true, true, true).getBuffer())) as any);
+        expect(parser.scene.backgroundSchedule).toBe('[{"from":"21:00","to":"06:00","background":"#0b1c3d"}]');
+        expect(parser.clock).toEqual({ seconds: 1761300000, timeZone: 'Europe/Rome' });
+        expect(new HotelViewLandingSaveSceneComposer(parser.scene).getMessageArray().at(-1)).toBe('[{"from":"21:00","to":"06:00","background":"#0b1c3d"}]');
     });
 
     it('keeps the avatar where it always was when an older plugin sends no layer', () =>

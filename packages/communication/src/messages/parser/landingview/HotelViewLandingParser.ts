@@ -41,10 +41,21 @@ export interface IHotelViewLandingScene
     avatarAnimation: string;
     /** JSON array, one entry per Hall of Fame rank: position, scale, facing, animation. '' = the default strip. */
     hallOfFameLayout: string;
+    /** JSON array of { from, to, background } time windows in the hotel time zone; '' = no day/night cycle. */
+    backgroundSchedule: string;
     hallOfFameEnabled: boolean;
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
     hallOfFameUsers: IHotelViewHallOfFameUser[];
+}
+
+/** Internet-synced hotel clock sent by the plugin; seconds = 0 when the packet predates it. */
+export interface IHotelViewClock
+{
+    /** Unix epoch seconds at the moment the packet was composed. */
+    seconds: number;
+    /** IANA zone the background schedule is expressed in. */
+    timeZone: string;
 }
 
 export interface IHotelViewHallOfFameUser
@@ -58,14 +69,16 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
     private _slots: IHotelViewLandingSlot[] = [];
+    private _clock: IHotelViewClock = { seconds: 0, timeZone: '' };
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
         this._slots = [];
+        this._clock = { seconds: 0, timeZone: '' };
 
         return true;
     }
@@ -100,7 +113,8 @@ export class HotelViewLandingParser implements IMessageParser
             avatarScale: 100,
             avatarDirection: 2,
             avatarAnimation: '',
-            hallOfFameLayout: ''
+            hallOfFameLayout: '',
+            backgroundSchedule: ''
         };
 
         const count = wrapper.readInt();
@@ -168,10 +182,18 @@ export class HotelViewLandingParser implements IMessageParser
 
         if(wrapper.bytesAvailable) this._scene.hallOfFameLayout = wrapper.readString();
 
+        // Day/night schedule and the clock it is read against, appended last.
+        if(wrapper.bytesAvailable)
+        {
+            this._scene.backgroundSchedule = wrapper.readString();
+            this._clock = { seconds: wrapper.readInt(), timeZone: wrapper.readString() };
+        }
+
         return true;
     }
 
     public get canEdit(): boolean { return this._canEdit; }
     public get scene(): IHotelViewLandingScene { return this._scene; }
     public get slots(): IHotelViewLandingSlot[] { return this._slots; }
+    public get clock(): IHotelViewClock { return this._clock; }
 }
