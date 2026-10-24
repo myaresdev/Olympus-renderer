@@ -28,6 +28,7 @@ export * from './group/utils';
 export * from './groupforums';
 export * from './handshake';
 export * from './help';
+export * from './custombadges';
 export * from './hotlooks';
 export * from './housekeeping';
 export * from './rarevalues';

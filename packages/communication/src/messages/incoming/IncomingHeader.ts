@@ -586,6 +586,9 @@ export class IncomingHeader
     public static SOUNDBOARD_PLAY_DENIED = 9440;
     public static SOUNDBOARD_CATALOG = 9441;
     public static SOUNDBOARD_CATALOG_RESULT = 9442;
+    public static CUSTOM_BADGES = 9450;
+    public static CUSTOM_BADGE_RESULT = 9451;
+    public static CUSTOM_BADGE_TEXTS = 9452;
     public static MESSENGER_CONVERSATIONS = 4900;
     public static MESSENGER_HISTORY = 4901;
     public static MESSENGER_MESSAGE_ACK = 4902;

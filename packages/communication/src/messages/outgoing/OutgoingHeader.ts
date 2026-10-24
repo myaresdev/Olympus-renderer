@@ -700,4 +700,8 @@ export class OutgoingHeader
     // Use habbicon (client -> server). 9417 to match emulator RoomUserHabbiconEvent;
     // 6010 is reserved by SnowWar EDIT_ROOM.
     public static USE_HABBICON = 9417;
+    public static CUSTOM_BADGES_REQUEST = 9450;
+    public static CUSTOM_BADGE_SAVE = 9451;
+    public static CUSTOM_BADGE_DELETE = 9452;
+    public static CUSTOM_BADGE_TEXTS_REQUEST = 9453;
 }
