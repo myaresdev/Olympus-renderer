@@ -77,6 +77,56 @@ describe('RoomSpriteCanvas', () =>
         expect(badgeSortable.z).toBeLessThan(baseSortable.z);
     });
 
+    it.each([
+        [1, false, 0],
+        [3, false, 1],
+        [1, true, 0],
+        [3, true, 1]
+    ])('culls a sprite by its drawn size (scale %f, flipH %s -> %i sprites)', (scale, flipH, expected) =>
+    {
+        // Unscaled the 39px sprite lies fully outside the 100px canvas
+        // (x -50..-11, or 111..150 when flipped from x = 150); at 300% it
+        // reaches into the canvas (-50..67, or 33..150) and must not be culled.
+        const sprite = createSprite('', 0);
+
+        sprite.scale = scale;
+        sprite.flipH = flipH;
+        sprite.offsetX = flipH ? 100 : -100;
+
+        const visualization = {
+            instanceId: 1,
+            updateSpriteCounter: 1,
+            sprites: [sprite],
+            update: vi.fn()
+        } as unknown as IRoomObjectSpriteVisualization;
+        const object = {
+            instanceId: 1,
+            updateCounter: 1,
+            visualization,
+            model: { getValue: () => Number.NaN },
+            getLocation: () => new TestVector3d(0, 0, 0)
+        } as unknown as IRoomObject;
+        const canvas = Object.create(RoomSpriteCanvas.prototype) as RoomSpriteCanvas & Record<string, unknown>;
+
+        Object.assign(canvas, {
+            _objectCache: new RoomObjectCache(''),
+            _geometry: {
+                updateId: 1,
+                getScreenPosition: () => new TestVector3d(0, 0, 0)
+            },
+            _width: 100,
+            _height: 100,
+            _scale: 1,
+            _screenOffsetX: 0,
+            _screenOffsetY: 0,
+            _noSpriteVisibilityChecking: false,
+            _usesExclusionRectangles: false,
+            _sortableSprites: []
+        });
+
+        expect((canvas as any).renderObject(object, '1', 0, true, false, 0)).toBe(expected);
+    });
+
     it('rolls a sprite out when the pointer enters and leaves it within one frame', () =>
     {
         const events: string[] = [];

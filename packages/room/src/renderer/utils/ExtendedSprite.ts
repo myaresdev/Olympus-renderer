@@ -46,7 +46,13 @@ export class ExtendedSprite extends Sprite
     {
         if(!point || (this.alphaTolerance > 255) || !this.texture || (this.texture === Texture.EMPTY)) return false;
 
-        point = new Point((point.x * this.scale.x), (point.y * this.scale.y));
+        // The point arrives in parent space (relative to the sprite position):
+        // bring it into texture space by undoing the sprite scale, whose sign
+        // carries the flip.
+        const scaleX = (this.scale.x || 1);
+        const scaleY = (this.scale.y || 1);
+
+        point = new Point((point.x / scaleX), (point.y / scaleY));
 
         if(!super.containsPoint(point)) return false;
 

@@ -578,24 +578,27 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
             const spriteX = ((x + sprite.offsetX) + this._screenOffsetX);
             const spriteY = ((y + sprite.offsetY) + this._screenOffsetY);
+            const magnitude = RoomSpriteCanvas.getSpriteScaleMagnitude(sprite);
+            const spriteWidth = (texture.width * magnitude);
+            const spriteHeight = (texture.height * magnitude);
 
             if(sprite.flipH)
             {
-                const checkX = ((x + (-(texture.width + (-(sprite.offsetX))))) + this._screenOffsetX);
+                const checkX = (spriteX - spriteWidth);
 
-                if(!this.isSpriteVisible(checkX, spriteY, texture.width, texture.height)) continue;
+                if(!this.isSpriteVisible(checkX, spriteY, spriteWidth, spriteHeight)) continue;
             }
 
             else if(sprite.flipV)
             {
-                const checkY = ((y + (-(texture.height + (-(sprite.offsetY))))) + this._screenOffsetY);
+                const checkY = (spriteY - spriteHeight);
 
-                if(!this.isSpriteVisible(spriteX, checkY, texture.width, texture.height)) continue;
+                if(!this.isSpriteVisible(spriteX, checkY, spriteWidth, spriteHeight)) continue;
             }
 
             else
             {
-                if(!this.isSpriteVisible(spriteX, spriteY, texture.width, texture.height)) continue;
+                if(!this.isSpriteVisible(spriteX, spriteY, spriteWidth, spriteHeight)) continue;
             }
 
             let sortableSprite = sortableCache.getSprite(spriteCount);
@@ -789,13 +792,18 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
         }
     }
 
+    public static getSpriteScaleMagnitude(objectSprite: IRoomObjectSprite): number
+    {
+        return (objectSprite.scale && (objectSprite.scale > 0)) ? objectSprite.scale : 1;
+    }
+
     private applySpriteTexture(extendedSprite: ExtendedSprite, objectSprite: IRoomObjectSprite): void
     {
         const texture = objectSprite.texture;
         // Per-sprite zoom (objectSprite.scale, default 1) combined with flip.
         // Setting the magnitude directly (instead of reading the previous
         // scale) avoids compounding across frames.
-        const magnitude = (objectSprite.scale && (objectSprite.scale > 0)) ? objectSprite.scale : 1;
+        const magnitude = RoomSpriteCanvas.getSpriteScaleMagnitude(objectSprite);
 
         if(extendedSprite.texture !== texture) extendedSprite.setTexture(texture);
 
