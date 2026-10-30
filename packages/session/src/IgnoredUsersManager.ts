@@ -64,9 +64,13 @@ export class IgnoredUsersManager implements IIgnoredUsersManager
                 this.addUserToIgnoreList(name);
                 return;
             case 2:
-                this.addUserToIgnoreList(name);
-                this._ignoredUsers.shift();
-                this.invalidateIgnoredUsersSnapshot();
+                // The list was full: the server dropped its oldest entry to make room. Only when the user was
+                // really added, or a user already on the list cost someone else their place.
+                if(this.addUserToIgnoreList(name))
+                {
+                    this._ignoredUsers.shift();
+                    this.invalidateIgnoredUsersSnapshot();
+                }
                 return;
             case 3:
                 this.removeUserFromIgnoreList(name);
@@ -74,12 +78,15 @@ export class IgnoredUsersManager implements IIgnoredUsersManager
         }
     }
 
-    private addUserToIgnoreList(name: string): void
+    /** Whether the user was added; false when already on the list. */
+    private addUserToIgnoreList(name: string): boolean
     {
-        if(this._ignoredUsers.indexOf(name) >= 0) return;
+        if(this._ignoredUsers.indexOf(name) >= 0) return false;
 
         this._ignoredUsers.push(name);
         this.invalidateIgnoredUsersSnapshot();
+
+        return true;
     }
 
     private removeUserFromIgnoreList(name: string): void
