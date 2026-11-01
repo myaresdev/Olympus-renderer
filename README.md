@@ -1,88 +1,8 @@
 # Olympus Renderer
 
-Olympus-UI originated as a fork of [Nitro React](https://github.com/billsonnn/nitro-react) and its companion [Nitro Renderer](https://github.com/billsonnn/nitro-renderer) and is completely independently developed and has no further ties to Billsonnn / Nitro.
+Olympus-renderer started as a fork of [Nitro Renderer](https://github.com/billsonnn/nitro-renderer), by way of [Octane Renderer](https://github.com/duckietm/Octane-Renderer) by DuckieTM, as the companion of [Olympus-UI](https://github.com/myaresdev/Olympus-UI). It has since been largely rewritten and is a separate product: this version is developed independently by MyAres / OION Labs and is not produced, maintained or endorsed by Billsonnn / Nitro or by DuckieTM / Octane. Credit for the original code bases goes to their authors.
 
-Repository: <https://github.com/myaresdev/Olympus-renderer> · Client: [Olympus-UI](https://github.com/myaresdev/Olympus-UI) · Lato server: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin)
-
----
-
-## 🇮🇹 Panoramica
-
-Libreria TypeScript che disegna stanze e avatar con PixiJS 8 e gestisce il protocollo con l'emulatore: codifica/decodifica dei pacchetti, stato di sessione, eventi verso il client React. Fork di Nitro Renderer / Octane Renderer. Differenze principali: resa più nitida e più leggera, pacchetti per le funzionalità di [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin), correzioni a bug specifici di Arcturus.
-
-### Risoluzione e impostazioni
-
-La pipeline di rendering e la gestione delle impostazioni sono state in gran parte riscritte: nessun valore di risoluzione o filtro è più cablato nel codice, tutto passa dal modulo `DprRenderingMode` e viene impostato dal client a partire da `renderer-config.json`.
-
-- `renderer.resolution`: `device` (default lato client), `ceil`, `floor` o numero 0,5-4. Determina i pixel fisici del canvas (`GetDesiredResolution`).
-- `renderer.scaleMode`: `nearest` (default), `linear`, `auto` (= `nearest` a risoluzione intera, `linear` altrimenti). `SetDesiredScaleMode` / `SetDesiredResolutionMode` sono l'unico punto di ingresso.
-- `PrepareRenderer` patcha `GlTextureSystem.bindSource`: lo `scaleMode` corrente viene applicato a ogni texture al bind, salvo quelle marcate `nitroFixedScaleMode`; `updateStyle` ignora le sorgenti distrutte. `resize` sincronizza `view.screen` con la texture del canvas.
-- `StartDprRenderingModeWatcher`: `matchMedia` sul device pixel ratio; al cambio viene emesso un `resize` e la catena si ricalcola.
-- `TextureUtils` forza `GetDesiredImageResolution()` (`ceil(dpr)`, intero) su `extract` e `generateTexture`: le immagini generate (teste, anteprime, texture) non ereditano più la risoluzione frazionaria del renderer e con `image-rendering: pixelated` restano nitide a qualsiasi zoom CSS.
-- I decoder di immagini statiche, GIF e canvas animati rispettano `scaleMode` invece di forzare `linear` (Octane): anteprime e zoom stanza non più sfocati.
-- `renderer.useBackBuffer` letto dal JSON di configurazione (prima ignorato).
-
-### RoomPreviewer
-
-- `previewCanvasScale`: scala della stanza di anteprima lato engine (2× nell'inventario); la foto di sfondo resta a risoluzione nativa.
-- `centerPreviewObject`: furno centrato nella banda visibile del canvas invece che sulla propria tile.
-- Oggetti ancorati alzati quando la banda visibile lascia spazio sotto; sfondo che segue lo zoom.
-
-### Avatar a strati
-
-- La figure string può ripetere un set type (`ch-3030-82.ch-665-92`).
-- `AvatarFigureContainer` è una lista ordinata di layer: `getLayers`, `getPartLayers`, `addPartLayer`. Massimo tre strati; esclusi testa, pet e mascotte.
-- Struttura, download degli asset e rendering rispettano l'ordine dei layer.
-
-### Correzioni
-
-- Wall item invisibili con Arcturus: il parser leggeva sette interi aggiuntivi (stack/sit/lay/walk, dimensioni, teleport) inviati solo da Polaris e usciva dal buffer. I campi vengono letti solo se presenti.
-- Badge del gruppo preferito: `GroupInformationManager` segue anche `GroupInformationEvent` e invalida lo snapshot (Arcturus invia `HabboGroupBadges` solo all'ingresso in stanza).
-- `CatalogPageMessageOfferData`, ramo Arcturus: `haveOffer = true` (campo finale serializzato solo da Polaris); il bottone «Acquista» restava disabilitato.
-- Touch: `touchend` → `mouseup` + `click`; il ramo `TOUCH_END → MOUSE_UP` esisteva ma non era raggiungibile.
-- Rimosso `TileCursorLogic.isMobileTouchDevice()` (upstream, `pointer: coarse`), che forzava il cursore della casella nascosto su touch. L'anteprima del furno durante lo spostamento usa la posizione del room object (`getRoomObject(...).getLocation()`).
-- `room.camera.move.speed` e `follow_user` configurabili.
-
-### Log
-
-- `system.log.console` (default `false`): interruttore unico della diagnostica. Il banner `OLYMPUS` con prefisso `[Olympus]` è sempre visibile.
-
-### Pacchetti aggiunti
-
-Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test Vitest (scrittura e rilettura del pacchetto). Header condivisi con il plugin.
-
-| Area | Header | Contenuto |
-|---|---|---|
-| Amici | 4910 | `FriendRooms`: per ogni stanza con amici online id, nome, proprietario, utenti/max e lista degli amici dentro (tab «In stanza» del cassetto) |
-| Console | — | spunte di lettura e «sta scrivendo» nella chat privata |
-| Menzioni | 4803… | richiesta elenco, menzione ricevuta, segna letto, elimina, preferenze |
-| Profilo | 3265 · 2388 · 9415 | `UserProfileParser` con stato online, livello e profilo nascosto; impostazioni del menu «Io»; privacy con quarto flag |
-| Blocchi | 485 / 697 / 1886 / 2649 / 366 | lista bloccati (`BlockedUsersManager`), blocca, sblocca, esito |
-| Preferenze | 2506 · 818 · 1226 | preferenze chat, indicatore online, `WiredMenuSettingsComposer` (wired whisper) |
-| Sessione | 4000 | motivo della disconnessione |
-| Filtro parole | 3883 / 3333 · 145 / 68 / 1996 | lettura, aggiunta e rimozione di parole dal filtro personale |
-| Chat | 4090 · 4091 | invio GIF, salvataggio messaggio vocale |
-| Marketplace | 1228 / 1949 · 2058 / 175 · 1551 | ritira tutte le offerte, svuota cronologia, offerta multipla |
-| Stanza | 7022 · 7020 / 7021 · 2208 · 1229 / 438 · 347 | underpass, rimuovi sfondo / pittura, stato coda, stanze ufficiali, `WiredEnvironment` |
-| Builders Tool | 4830 · 4831 · 4832 · 4833 | `FurniStyle` (alpha, scala, offset, tinta per item), modifica stile, tile camminabile con altezza, stile su tutta la stanza con maschera |
-| Wired Tools | — | impostazioni wired della stanza, monitor runtime, variabili utente, inspect / move |
-| Catalogo / HC | 352 · 9360 | conferma estensione HC, hot looks |
-| Distintivi | 2895 / 3228 · 9370 | `BadgeInfo` (proprietari, rarità); classifica distintivi: statistiche per badge, sei soglie di rarità, otto classifiche con il rank del giocatore |
-| Hotel view | 9409-9414 | landing (scena, slot, Hall of Fame, voti, salvataggio, reset) e obiettivo di comunità |
-| Identità | 7011 · 7015-7019 | nick icon disponibili, acquisto, attivazione, ordine, prefissi, esito |
-| Infostand | 1031 | decorazione personalizzata |
-| Battle Pass | — | stagione, tier, progresso, riscatto |
-| Camera | 1982… | foto e miniatura stanza salvate dal plugin |
-| Discord | 10300… | richiesta collegamento, stato, scollega |
-| Varie | — | valori rari, comandi disponibili, elimina furni dall'inventario, guardaroba senza limite |
-
-### Struttura
-
-- Pacchetto `@olympus/renderer`, workspace `@olympus/*` (`communication`, `room`, `avatar`, `session`, `utils`, …).
-- Il client lo consuma dai sorgenti tramite alias Vite/Vitest/tsconfig: nessuna pubblicazione né build separata. `yarn link` resta supportato.
-- Pacchetti custom in `packages/communication/src/messages/{parser,incoming,outgoing}/<area>/`, registrati in `OlympusMessages.ts`.
-- Header condivisi con [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin): ogni modifica va replicata in entrambi.
-- Rebrand: `@nitrots/*` → `@olympus/*`, `NitroMessages` → `OlympusMessages`, banner console, metadata del package, CI, URL repo su `myaresdev`.
+Repository: <https://github.com/myaresdev/Olympus-renderer> · Client: [Olympus-UI](https://github.com/myaresdev/Olympus-UI) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin)
 
 ---
 
@@ -163,6 +83,86 @@ Parsers and composers registered in `OlympusMessages.ts`, each with a Vitest con
 - Custom packets in `packages/communication/src/messages/{parser,incoming,outgoing}/<area>/`, registered in `OlympusMessages.ts`.
 - Headers shared with [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin): every change must be replicated in both.
 - Rebrand: `@nitrots/*` → `@olympus/*`, `NitroMessages` → `OlympusMessages`, console banner, package metadata, CI, repo URLs on `myaresdev`.
+
+---
+
+## 🇮🇹 Panoramica
+
+Libreria TypeScript che disegna stanze e avatar con PixiJS 8 e gestisce il protocollo con l'emulatore: codifica/decodifica dei pacchetti, stato di sessione, eventi verso il client React. Fork di Nitro Renderer / Octane Renderer. Differenze principali: resa più nitida e più leggera, pacchetti per le funzionalità di [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin), correzioni a bug specifici di Arcturus.
+
+### Risoluzione e impostazioni
+
+La pipeline di rendering e la gestione delle impostazioni sono state in gran parte riscritte: nessun valore di risoluzione o filtro è più cablato nel codice, tutto passa dal modulo `DprRenderingMode` e viene impostato dal client a partire da `renderer-config.json`.
+
+- `renderer.resolution`: `device` (default lato client), `ceil`, `floor` o numero 0,5-4. Determina i pixel fisici del canvas (`GetDesiredResolution`).
+- `renderer.scaleMode`: `nearest` (default), `linear`, `auto` (= `nearest` a risoluzione intera, `linear` altrimenti). `SetDesiredScaleMode` / `SetDesiredResolutionMode` sono l'unico punto di ingresso.
+- `PrepareRenderer` patcha `GlTextureSystem.bindSource`: lo `scaleMode` corrente viene applicato a ogni texture al bind, salvo quelle marcate `nitroFixedScaleMode`; `updateStyle` ignora le sorgenti distrutte. `resize` sincronizza `view.screen` con la texture del canvas.
+- `StartDprRenderingModeWatcher`: `matchMedia` sul device pixel ratio; al cambio viene emesso un `resize` e la catena si ricalcola.
+- `TextureUtils` forza `GetDesiredImageResolution()` (`ceil(dpr)`, intero) su `extract` e `generateTexture`: le immagini generate (teste, anteprime, texture) non ereditano più la risoluzione frazionaria del renderer e con `image-rendering: pixelated` restano nitide a qualsiasi zoom CSS.
+- I decoder di immagini statiche, GIF e canvas animati rispettano `scaleMode` invece di forzare `linear` (Octane): anteprime e zoom stanza non più sfocati.
+- `renderer.useBackBuffer` letto dal JSON di configurazione (prima ignorato).
+
+### RoomPreviewer
+
+- `previewCanvasScale`: scala della stanza di anteprima lato engine (2× nell'inventario); la foto di sfondo resta a risoluzione nativa.
+- `centerPreviewObject`: furno centrato nella banda visibile del canvas invece che sulla propria tile.
+- Oggetti ancorati alzati quando la banda visibile lascia spazio sotto; sfondo che segue lo zoom.
+
+### Avatar a strati
+
+- La figure string può ripetere un set type (`ch-3030-82.ch-665-92`).
+- `AvatarFigureContainer` è una lista ordinata di layer: `getLayers`, `getPartLayers`, `addPartLayer`. Massimo tre strati; esclusi testa, pet e mascotte.
+- Struttura, download degli asset e rendering rispettano l'ordine dei layer.
+
+### Correzioni
+
+- Wall item invisibili con Arcturus: il parser leggeva sette interi aggiuntivi (stack/sit/lay/walk, dimensioni, teleport) inviati solo da Polaris e usciva dal buffer. I campi vengono letti solo se presenti.
+- Badge del gruppo preferito: `GroupInformationManager` segue anche `GroupInformationEvent` e invalida lo snapshot (Arcturus invia `HabboGroupBadges` solo all'ingresso in stanza).
+- `CatalogPageMessageOfferData`, ramo Arcturus: `haveOffer = true` (campo finale serializzato solo da Polaris); il bottone «Acquista» restava disabilitato.
+- Touch: `touchend` → `mouseup` + `click`; il ramo `TOUCH_END → MOUSE_UP` esisteva ma non era raggiungibile.
+- Rimosso `TileCursorLogic.isMobileTouchDevice()` (upstream, `pointer: coarse`), che forzava il cursore della casella nascosto su touch. L'anteprima del furno durante lo spostamento usa la posizione del room object (`getRoomObject(...).getLocation()`).
+- `room.camera.move.speed` e `follow_user` configurabili.
+
+### Log
+
+- `system.log.console` (default `false`): interruttore unico della diagnostica. Il banner `OLYMPUS` con prefisso `[Olympus]` è sempre visibile.
+
+### Pacchetti aggiunti
+
+Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test Vitest (scrittura e rilettura del pacchetto). Header condivisi con il plugin.
+
+| Area | Header | Contenuto |
+|---|---|---|
+| Amici | 4910 | `FriendRooms`: per ogni stanza con amici online id, nome, proprietario, utenti/max e lista degli amici dentro (tab «In stanza» del cassetto) |
+| Console | — | spunte di lettura e «sta scrivendo» nella chat privata |
+| Menzioni | 4803… | richiesta elenco, menzione ricevuta, segna letto, elimina, preferenze |
+| Profilo | 3265 · 2388 · 9415 | `UserProfileParser` con stato online, livello e profilo nascosto; impostazioni del menu «Io»; privacy con quarto flag |
+| Blocchi | 485 / 697 / 1886 / 2649 / 366 | lista bloccati (`BlockedUsersManager`), blocca, sblocca, esito |
+| Preferenze | 2506 · 818 · 1226 | preferenze chat, indicatore online, `WiredMenuSettingsComposer` (wired whisper) |
+| Sessione | 4000 | motivo della disconnessione |
+| Filtro parole | 3883 / 3333 · 145 / 68 / 1996 | lettura, aggiunta e rimozione di parole dal filtro personale |
+| Chat | 4090 · 4091 | invio GIF, salvataggio messaggio vocale |
+| Marketplace | 1228 / 1949 · 2058 / 175 · 1551 | ritira tutte le offerte, svuota cronologia, offerta multipla |
+| Stanza | 7022 · 7020 / 7021 · 2208 · 1229 / 438 · 347 | underpass, rimuovi sfondo / pittura, stato coda, stanze ufficiali, `WiredEnvironment` |
+| Builders Tool | 4830 · 4831 · 4832 · 4833 | `FurniStyle` (alpha, scala, offset, tinta per item), modifica stile, tile camminabile con altezza, stile su tutta la stanza con maschera |
+| Wired Tools | — | impostazioni wired della stanza, monitor runtime, variabili utente, inspect / move |
+| Catalogo / HC | 352 · 9360 | conferma estensione HC, hot looks |
+| Distintivi | 2895 / 3228 · 9370 | `BadgeInfo` (proprietari, rarità); classifica distintivi: statistiche per badge, sei soglie di rarità, otto classifiche con il rank del giocatore |
+| Hotel view | 9409-9414 | landing (scena, slot, Hall of Fame, voti, salvataggio, reset) e obiettivo di comunità |
+| Identità | 7011 · 7015-7019 | nick icon disponibili, acquisto, attivazione, ordine, prefissi, esito |
+| Infostand | 1031 | decorazione personalizzata |
+| Battle Pass | — | stagione, tier, progresso, riscatto |
+| Camera | 1982… | foto e miniatura stanza salvate dal plugin |
+| Discord | 10300… | richiesta collegamento, stato, scollega |
+| Varie | — | valori rari, comandi disponibili, elimina furni dall'inventario, guardaroba senza limite |
+
+### Struttura
+
+- Pacchetto `@olympus/renderer`, workspace `@olympus/*` (`communication`, `room`, `avatar`, `session`, `utils`, …).
+- Il client lo consuma dai sorgenti tramite alias Vite/Vitest/tsconfig: nessuna pubblicazione né build separata. `yarn link` resta supportato.
+- Pacchetti custom in `packages/communication/src/messages/{parser,incoming,outgoing}/<area>/`, registrati in `OlympusMessages.ts`.
+- Header condivisi con [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin): ogni modifica va replicata in entrambi.
+- Rebrand: `@nitrots/*` → `@olympus/*`, `NitroMessages` → `OlympusMessages`, banner console, metadata del package, CI, URL repo su `myaresdev`.
 
 ---
 
