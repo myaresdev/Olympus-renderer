@@ -18,6 +18,7 @@ export * from './Int32';
 export * from './JsonParser';
 export * from './LegacyExternalInterface';
 export * from './LinkTracker';
+export * from './UrlTemplate';
 export * from './Matrix4x4';
 export * from './NitroBundle';
 export * from './NitroConfig';
