@@ -2,8 +2,9 @@ import { GetAssetManager } from '@olympus/assets';
 import { GetCommunication, GroupBadgePartsEvent } from '@olympus/communication';
 import { GetConfiguration } from '@olympus/configuration';
 import { BadgeImageReadyEvent, GetEventDispatcher } from '@olympus/events';
-import { NitroLogger, TextureUtils } from '@olympus/utils';
+import { fillUrlTemplate, NitroLogger, TextureUtils } from '@olympus/utils';
 import { Container, Sprite, Texture } from 'pixi.js';
+import { rememberFailedBadge, shouldRetryBadge } from './BadgeFailureCache';
 import { BadgeInfo } from './BadgeInfo';
 import { GroupBadge } from './GroupBadge';
 import { GroupBadgePart } from './GroupBadgePart';
@@ -22,6 +23,10 @@ export class BadgeImageManager
     private _groupBadgeAssetsLoaded: boolean = false;
     private _groupBadgeAssetsLoading: Promise<boolean> = null;
     private _groupBadgeRetryTimeout: ReturnType<typeof setTimeout> = null;
+    // A badge image that failed to load, and when: asked again within the backoff it is not downloaded again.
+    private _failedBadgeUrls: Map<string, number> = new Map();
+    // Badges being downloaded: a draw while one is on its way asked for it again, and every request sent its own ready event.
+    private _loadingBadgeUrls: Set<string> = new Set();
 
     public async init(): Promise<void>
     {
@@ -61,11 +66,25 @@ export class BadgeImageManager
 
         if(type === BadgeImageManager.NORMAL_BADGE)
         {
+            // A badge with no image was downloaded again every time it was drawn.
+            if(!shouldRetryBadge(this._failedBadgeUrls, url, Date.now())) return null;
+
+            if(this._loadingBadgeUrls.has(url)) return this.getBadgePlaceholder();
+
+            this._loadingBadgeUrls.add(url);
+
             const loadBadge = async () =>
             {
                 try
                 {
-                    if(!await GetAssetManager().downloadAsset(url)) return;
+                    if(!await GetAssetManager().downloadAsset(url))
+                    {
+                        rememberFailedBadge(this._failedBadgeUrls, url, Date.now());
+
+                        return;
+                    }
+
+                    this._failedBadgeUrls.delete(url);
 
                     const loadedTexture = GetAssetManager().getTexture(url);
 
@@ -75,6 +94,11 @@ export class BadgeImageManager
                 catch (err)
                 {
                     NitroLogger.error(err);
+                }
+
+                finally
+                {
+                    this._loadingBadgeUrls.delete(url);
                 }
             };
 
@@ -102,7 +126,7 @@ export class BadgeImageManager
         switch(type)
         {
             case BadgeImageManager.NORMAL_BADGE:
-                url = (GetConfiguration().getValue<string>('badge.asset.url')).replace('%badgename%', badge);
+                url = fillUrlTemplate(GetConfiguration().getValue<string>('badge.asset.url'), '%badgename%', badge);
                 break;
             case BadgeImageManager.GROUP_BADGE:
                 url = badge;
