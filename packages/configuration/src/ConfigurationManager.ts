@@ -1,4 +1,4 @@
-﻿import { NitroLogger, NitroVersion, parseConfigJsonFromResponse } from '@olympus/utils';
+﻿import { LegacyExternalInterface, NitroLogger, NitroVersion, parseConfigJsonFromResponse } from '@olympus/utils';
 import { IConfigurationManager } from './IConfigurationManager';
 
 const UNSAFE_KEY_PARTS = new Set([ '__proto__', 'constructor', 'prototype' ]);
@@ -62,6 +62,11 @@ export class ConfigurationManager implements IConfigurationManager
 
                 this.parseConfiguration(json);
             }
+
+            // The page that may embed the client: messages to the parent window go only there.
+            const parentOrigin = this._definitions.get('legacy.parent.origin');
+
+            LegacyExternalInterface.setParentOrigin(typeof parentOrigin === 'string' ? parentOrigin : null);
         }
 
         catch (err)
