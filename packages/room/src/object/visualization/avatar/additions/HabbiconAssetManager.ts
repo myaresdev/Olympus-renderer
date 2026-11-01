@@ -38,6 +38,8 @@ export type HabbiconRuntimeAsset = {
 export class HabbiconAssetManager
 {
     private static _instance: HabbiconAssetManager = null;
+    // The cache key carries the bubble alpha, so a fade composes one texture per step; without a cap they piled up.
+    private static MAX_COMPOSED_TEXTURES: number = 256;
     private static FRAME_SIZE: number = 40;
     private static OUTLINE_SIZE: number = 2;
     private static SHADOW_PADDING: number = 5;
@@ -49,6 +51,12 @@ export class HabbiconAssetManager
     private _runtimeAssets = new Map<number, HabbiconRuntimeAsset>();
     private _sourceCanvases = new Map<string, HTMLCanvasElement>();
     private _composedTextures = new Map<string, Texture>();
+    /**
+     * How many bubbles show each composed texture. The cache evicts and destroys its oldest texture while a sprite in
+     * a crowded room could still show it; one still in use is destroyed when the last bubble lets it go.
+     */
+    private _textureUsers = new Map<Texture, number>();
+    private _evictedInUse = new Set<Texture>();
     private _animationLoading = new Map<number, Promise<void>>();
     private _spritesheet: HTMLImageElement = null;
 
@@ -153,17 +161,61 @@ export class HabbiconAssetManager
 
         const existing = this._composedTextures.get(cacheKey);
 
-        if(existing) return existing;
+        if(existing)
+        {
+            this._composedTextures.delete(cacheKey);
+            this._composedTextures.set(cacheKey, existing);
+
+            return existing;
+        }
 
         const composed = this.composeBubbleCanvas(source, sourceAlpha, backgroundAlpha, mirrored);
 
         if(!composed) return null;
 
-        const texture = Texture.from(composed);
+        const texture = Texture.from(composed, true);
 
         this._composedTextures.set(cacheKey, texture);
 
+        while(this._composedTextures.size > HabbiconAssetManager.MAX_COMPOSED_TEXTURES)
+        {
+            const oldestKey = this._composedTextures.keys().next().value;
+            const oldest = this._composedTextures.get(oldestKey);
+
+            this._composedTextures.delete(oldestKey);
+
+            if(!oldest || oldest.destroyed) continue;
+
+            if(this._textureUsers.has(oldest)) this._evictedInUse.add(oldest);
+            else oldest.destroy(true);
+        }
+
         return texture;
+    }
+
+    public retainTexture(texture: Texture): void
+    {
+        if(!texture) return;
+
+        this._textureUsers.set(texture, (this._textureUsers.get(texture) ?? 0) + 1);
+    }
+
+    public releaseTexture(texture: Texture): void
+    {
+        if(!texture) return;
+
+        const users = (this._textureUsers.get(texture) ?? 0) - 1;
+
+        if(users > 0)
+        {
+            this._textureUsers.set(texture, users);
+
+            return;
+        }
+
+        this._textureUsers.delete(texture);
+
+        if(this._evictedInUse.delete(texture) && !texture.destroyed) texture.destroy(true);
     }
 
     public getPreviewTexture(habbiconId: number, small: boolean): Texture
