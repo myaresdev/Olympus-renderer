@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BinaryReader, BinaryWriter } from '@octane/utils';
+import { BinaryReader, BinaryWriter } from '@olympus/utils';
 import { EvaWireDataWrapper } from '../EvaWireDataWrapper';
 
 // Polaris writes a string's length as an unsigned short. Read signed, a string of 32768 to 65535
