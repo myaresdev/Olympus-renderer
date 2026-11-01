@@ -122,6 +122,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             this._roomSessionEventCallback = null;
         }
 
+        this._roomObjectEventHandler?.cancelPendingSends?.();
+
         // Dispose room message handler
         GetRoomMessageHandler().dispose();
 
@@ -155,6 +157,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomInstance(roomId: number): void
     {
+        this._roomObjectEventHandler?.cancelPendingSends?.();
+
         const instance = this.getRoomInstance(roomId);
 
         if(instance)
