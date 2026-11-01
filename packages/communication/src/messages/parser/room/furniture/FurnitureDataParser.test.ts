@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BinaryReader, BinaryWriter } from '@octane/utils';
+import { BinaryReader, BinaryWriter } from '@olympus/utils';
 import { EvaWireDataWrapper } from '../../../../codec/evawire/EvaWireDataWrapper';
 import { FurnitureDataParser } from './FurnitureDataParser';
 

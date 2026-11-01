@@ -1,4 +1,4 @@
-import { ILinkEventTracker } from '@octane/api';
+import { ILinkEventTracker } from '@olympus/api';
 import { describe, expect, it } from 'vitest';
 import { AddLinkEventTracker, CreateLinkEvent, RemoveLinkEventTracker } from './LinkTracker';
 
