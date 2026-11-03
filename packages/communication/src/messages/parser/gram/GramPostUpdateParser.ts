@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@olympus/api';
 
 export interface IGramPostUpdate
 {
-    photoId: number;
+    postId: number;
     likeCount: number;
     commentCount: number;
     likedByMe: boolean;
@@ -10,7 +10,7 @@ export interface IGramPostUpdate
 
 /**
  * Olympus plugin push (header 4853) after a like, a comment or a comment removal: the fresh
- * counters of that photo for the acting user, so the card updates without reloading the feed.
+ * counters of that post for the acting user, so the card updates without reloading the feed.
  */
 export class GramPostUpdateParser implements IMessageParser
 {
@@ -28,7 +28,7 @@ export class GramPostUpdateParser implements IMessageParser
         if(!wrapper) return false;
 
         this._data = {
-            photoId: wrapper.readInt(),
+            postId: wrapper.readInt(),
             likeCount: wrapper.readInt(),
             commentCount: wrapper.readInt(),
             likedByMe: wrapper.readBoolean()

@@ -2,7 +2,7 @@ import { IMessageDataWrapper, IMessageParser } from '@olympus/api';
 
 export interface IGramPost
 {
-    photoId: number;
+    postId: number;
     userId: number;
     username: string;
     figure: string;
@@ -10,6 +10,7 @@ export interface IGramPost
     roomName: string;
     timestamp: number;
     url: string;
+    message: string;
     likeCount: number;
     commentCount: number;
     likedByMe: boolean;
@@ -24,7 +25,7 @@ export interface IGramFeedData
 }
 
 export const readGramPost = (wrapper: IMessageDataWrapper): IGramPost => ({
-    photoId: wrapper.readInt(),
+    postId: wrapper.readInt(),
     userId: wrapper.readInt(),
     username: wrapper.readString(),
     figure: wrapper.readString(),
@@ -32,14 +33,15 @@ export const readGramPost = (wrapper: IMessageDataWrapper): IGramPost => ({
     roomName: wrapper.readString(),
     timestamp: wrapper.readInt(),
     url: wrapper.readString(),
+    message: wrapper.readString(),
     likeCount: wrapper.readInt(),
     commentCount: wrapper.readInt(),
     likedByMe: wrapper.readBoolean()
 });
 
 /**
- * Olympus plugin reply to `GetGramFeed` (header 4851): one page of published photos, newest
- * first, with the counters the card shows. `userId` echoes the request filter (0 = everyone).
+ * Olympus plugin reply to `GetGramFeed` (header 4851): one page of posts (photos published from
+ * the camera or text posts, `url` empty), newest first, with the counters the card shows. `userId` echoes the request filter (0 = everyone).
  */
 export class GramFeedParser implements IMessageParser
 {

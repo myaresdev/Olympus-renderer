@@ -1,13 +1,13 @@
 import { IMessageComposer } from '@olympus/api';
 
-/** Olympus plugin request (header 4854): the comments of one photo; answered with GramComments. */
+/** Olympus plugin request (header 4854): the comments of one post; answered with GramComments. */
 export class GetGramCommentsComposer implements IMessageComposer<ConstructorParameters<typeof GetGramCommentsComposer>>
 {
     private _data: ConstructorParameters<typeof GetGramCommentsComposer>;
 
-    constructor(photoId: number)
+    constructor(postId: number)
     {
-        this._data = [ photoId ];
+        this._data = [ postId ];
     }
 
     public getMessageArray()
