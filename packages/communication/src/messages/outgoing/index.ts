@@ -11,6 +11,7 @@ export * from './desktop';
 export * from './discord';
 export * from './earnings';
 export * from './battlepass';
+export * from './gram';
 export * from './chatattachments';
 export * from './friendfurni';
 export * from './friendlist';
