@@ -1,12 +1,13 @@
 import { BinaryReader, BinaryWriter } from '@olympus/utils';
 import { describe, expect, it } from 'vitest';
 import { OlympusMessages } from '../../../OlympusMessages';
-import { GramCommentsEvent, GramFeedEvent, GramPostUpdateEvent } from '../../incoming/gram';
+import { GramCommentsEvent, GramFeedEvent, GramPhotosEvent, GramPostUpdateEvent } from '../../incoming/gram';
 import { IncomingHeader } from '../../incoming/IncomingHeader';
-import { GetGramCommentsComposer, GetGramFeedComposer, GramCommentComposer, GramDeleteCommentComposer, GramLikeComposer } from '../../outgoing/gram';
+import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GramCommentComposer, GramDeleteCommentComposer, GramLikeComposer, GramPublishPhotoComposer, GramPublishTextComposer } from '../../outgoing/gram';
 import { OutgoingHeader } from '../../outgoing/OutgoingHeader';
 import { GramCommentsParser } from './GramCommentsParser';
 import { GramFeedParser } from './GramFeedParser';
+import { GramPhotosParser } from './GramPhotosParser';
 import { GramPostUpdateParser } from './GramPostUpdateParser';
 
 class TestWrapper
@@ -35,16 +36,17 @@ class TestWrapper
 
 const wrap = (writer: BinaryWriter) => new TestWrapper(new BinaryReader(writer.getBuffer())) as any;
 
-const writePost = (writer: BinaryWriter, photoId: number, userId: number, username: string, likes: number, comments: number, liked: boolean) =>
+const writePost = (writer: BinaryWriter, postId: number, userId: number, username: string, likes: number, comments: number, liked: boolean, message = '') =>
 {
-    writer.writeInt(photoId);
+    writer.writeInt(postId);
     writer.writeInt(userId);
     writer.writeString(username);
     writer.writeString(`hr-${ userId }`);
     writer.writeInt(42);
     writer.writeString('Lobby');
-    writer.writeInt(1700000000 + photoId);
-    writer.writeString(`http://cdn/${ photoId }.png`);
+    writer.writeInt(1700000000 + postId);
+    writer.writeString(message.length ? '' : `http://cdn/${ postId }.png`);
+    writer.writeString(message);
     writer.writeInt(likes);
     writer.writeInt(comments);
     writer.writeByte(liked ? 1 : 0);
@@ -52,7 +54,7 @@ const writePost = (writer: BinaryWriter, photoId: number, userId: number, userna
 
 describe('gram packet contract', () =>
 {
-    it('uses headers 4850-4857 and registers every pair', () =>
+    it('uses headers 4850-4861 and registers every pair', () =>
     {
         const messages = new OlympusMessages();
 
@@ -64,15 +66,23 @@ describe('gram packet contract', () =>
         expect(IncomingHeader.GRAM_COMMENTS).toBe(4855);
         expect(OutgoingHeader.GRAM_COMMENT).toBe(4856);
         expect(OutgoingHeader.GRAM_DELETE_COMMENT).toBe(4857);
+        expect(OutgoingHeader.GET_GRAM_PHOTOS).toBe(4858);
+        expect(IncomingHeader.GRAM_PHOTOS).toBe(4859);
+        expect(OutgoingHeader.GRAM_PUBLISH_PHOTO).toBe(4860);
+        expect(OutgoingHeader.GRAM_PUBLISH_TEXT).toBe(4861);
 
         expect(messages.composers.get(4850)).toBe(GetGramFeedComposer);
         expect(messages.composers.get(4852)).toBe(GramLikeComposer);
         expect(messages.composers.get(4854)).toBe(GetGramCommentsComposer);
         expect(messages.composers.get(4856)).toBe(GramCommentComposer);
         expect(messages.composers.get(4857)).toBe(GramDeleteCommentComposer);
+        expect(messages.composers.get(4858)).toBe(GetGramPhotosComposer);
+        expect(messages.composers.get(4860)).toBe(GramPublishPhotoComposer);
+        expect(messages.composers.get(4861)).toBe(GramPublishTextComposer);
         expect(messages.events.get(4851)).toBe(GramFeedEvent);
         expect(messages.events.get(4853)).toBe(GramPostUpdateEvent);
         expect(messages.events.get(4855)).toBe(GramCommentsEvent);
+        expect(messages.events.get(4859)).toBe(GramPhotosEvent);
     });
 
     it('composes the request bodies in wire order', () =>
@@ -83,6 +93,9 @@ describe('gram packet contract', () =>
         expect(new GetGramCommentsComposer(15).getMessageArray()).toEqual([ 15 ]);
         expect(new GramCommentComposer(15, 'bella foto').getMessageArray()).toEqual([ 15, 'bella foto' ]);
         expect(new GramDeleteCommentComposer(9).getMessageArray()).toEqual([ 9 ]);
+        expect(new GetGramPhotosComposer().getMessageArray()).toEqual([]);
+        expect(new GramPublishPhotoComposer(945).getMessageArray()).toEqual([ 945 ]);
+        expect(new GramPublishTextComposer('ciao hotel').getMessageArray()).toEqual([ 'ciao hotel' ]);
     });
 
     it('parses a feed page with its posts', () =>
@@ -93,7 +106,7 @@ describe('gram packet contract', () =>
         writer.writeByte(1);
         writer.writeInt(2);
         writePost(writer, 20, 3, 'alpha', 4, 1, true);
-        writePost(writer, 19, 5, 'beta', 0, 0, false);
+        writePost(writer, 19, 5, 'beta', 0, 0, false, 'solo testo');
 
         const parser = new GramFeedParser();
         expect(parser.parse(wrap(writer))).toBe(true);
@@ -101,11 +114,22 @@ describe('gram packet contract', () =>
         expect(parser.data.userId).toBe(0);
         expect(parser.data.hasMore).toBe(true);
         expect(parser.data.posts).toEqual([
-            { photoId: 20, userId: 3, username: 'alpha', figure: 'hr-3', roomId: 42, roomName: 'Lobby', timestamp: 1700000020, url: 'http://cdn/20.png', likeCount: 4, commentCount: 1, likedByMe: true },
-            { photoId: 19, userId: 5, username: 'beta', figure: 'hr-5', roomId: 42, roomName: 'Lobby', timestamp: 1700000019, url: 'http://cdn/19.png', likeCount: 0, commentCount: 0, likedByMe: false }
+            { postId: 20, userId: 3, username: 'alpha', figure: 'hr-3', roomId: 42, roomName: 'Lobby', timestamp: 1700000020, url: 'http://cdn/20.png', message: '', likeCount: 4, commentCount: 1, likedByMe: true },
+            { postId: 19, userId: 5, username: 'beta', figure: 'hr-5', roomId: 42, roomName: 'Lobby', timestamp: 1700000019, url: '', message: 'solo testo', likeCount: 0, commentCount: 0, likedByMe: false }
         ]);
         expect(parser.flush()).toBe(true);
         expect(parser.data).toBeNull();
+    });
+
+    it('parses the owned photos', () =>
+    {
+        const writer = new BinaryWriter();
+        writer.writeInt(1);
+        writer.writeInt(945); writer.writeString('http://cdn/2_1.png'); writer.writeInt(1700000500);
+
+        const parser = new GramPhotosParser();
+        expect(parser.parse(wrap(writer))).toBe(true);
+        expect(parser.data).toEqual({ photos: [ { itemId: 945, url: 'http://cdn/2_1.png', timestamp: 1700000500 } ] });
     });
 
     it('parses the comment list and the post update', () =>
@@ -117,13 +141,13 @@ describe('gram packet contract', () =>
 
         const commentsParser = new GramCommentsParser();
         expect(commentsParser.parse(wrap(comments))).toBe(true);
-        expect(commentsParser.data).toEqual({ photoId: 20, comments: [ { id: 8, userId: 5, username: 'beta', figure: 'hr-5', message: 'wow', timestamp: 1700000100, canDelete: false } ] });
+        expect(commentsParser.data).toEqual({ postId: 20, comments: [ { id: 8, userId: 5, username: 'beta', figure: 'hr-5', message: 'wow', timestamp: 1700000100, canDelete: false } ] });
 
         const update = new BinaryWriter();
         update.writeInt(20); update.writeInt(5); update.writeInt(2); update.writeByte(1);
 
         const updateParser = new GramPostUpdateParser();
         expect(updateParser.parse(wrap(update))).toBe(true);
-        expect(updateParser.data).toEqual({ photoId: 20, likeCount: 5, commentCount: 2, likedByMe: true });
+        expect(updateParser.data).toEqual({ postId: 20, likeCount: 5, commentCount: 2, likedByMe: true });
     });
 });

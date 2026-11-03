@@ -13,13 +13,13 @@ export interface IGramComment
 
 export interface IGramCommentsData
 {
-    photoId: number;
+    postId: number;
     comments: IGramComment[];
 }
 
 /**
  * Olympus plugin reply to `GetGramComments`, `GramComment` and `GramDeleteComment` (header 4855):
- * the full comment list of one photo, oldest first. `canDelete` is resolved for the viewer.
+ * the full comment list of one post, oldest first. `canDelete` is resolved for the viewer.
  */
 export class GramCommentsParser implements IMessageParser
 {
@@ -36,7 +36,7 @@ export class GramCommentsParser implements IMessageParser
     {
         if(!wrapper) return false;
 
-        const photoId = wrapper.readInt();
+        const postId = wrapper.readInt();
         const comments: IGramComment[] = [];
         let count = wrapper.readInt();
 
@@ -55,7 +55,7 @@ export class GramCommentsParser implements IMessageParser
             count--;
         }
 
-        this._data = { photoId, comments };
+        this._data = { postId, comments };
 
         return true;
     }

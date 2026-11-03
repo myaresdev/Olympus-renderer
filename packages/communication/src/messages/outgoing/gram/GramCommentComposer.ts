@@ -5,9 +5,9 @@ export class GramCommentComposer implements IMessageComposer<ConstructorParamete
 {
     private _data: ConstructorParameters<typeof GramCommentComposer>;
 
-    constructor(photoId: number, message: string)
+    constructor(postId: number, message: string)
     {
-        this._data = [ photoId, message ];
+        this._data = [ postId, message ];
     }
 
     public getMessageArray()

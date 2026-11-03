@@ -20,6 +20,9 @@ export class OutgoingHeader
     public static GET_GRAM_COMMENTS = 4854;
     public static GRAM_COMMENT = 4856;
     public static GRAM_DELETE_COMMENT = 4857;
+    public static GET_GRAM_PHOTOS = 4858;
+    public static GRAM_PUBLISH_PHOTO = 4860;
+    public static GRAM_PUBLISH_TEXT = 4861;
 
     public static ACHIEVEMENT_LIST = 219;
     public static BOT_CONFIGURATION = 1986;
