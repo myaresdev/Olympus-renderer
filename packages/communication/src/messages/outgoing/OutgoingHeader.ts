@@ -14,6 +14,13 @@ export class OutgoingHeader
     public static BUILDERS_TOOL_ROOM_STYLE = 4833;
     public static BUILDERS_TOOL_ROOM_WALK_TILE = 4834;
 
+    // GRAM (Olympus plugin)
+    public static GET_GRAM_FEED = 4850;
+    public static GRAM_LIKE = 4852;
+    public static GET_GRAM_COMMENTS = 4854;
+    public static GRAM_COMMENT = 4856;
+    public static GRAM_DELETE_COMMENT = 4857;
+
     public static ACHIEVEMENT_LIST = 219;
     public static BOT_CONFIGURATION = 1986;
     public static BOT_PICKUP = 3323;

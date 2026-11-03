@@ -10,6 +10,11 @@ export class IncomingHeader
     // BUILDERS TOOL (Olympus plugin)
     public static FURNI_STYLE = 4830;
 
+    // GRAM (Olympus plugin)
+    public static GRAM_FEED = 4851;
+    public static GRAM_POST_UPDATE = 4853;
+    public static GRAM_COMMENTS = 4855;
+
     // Original packets
     public static ACHIEVEMENT_LIST = 305;
     public static AUTHENTICATED = 2491;

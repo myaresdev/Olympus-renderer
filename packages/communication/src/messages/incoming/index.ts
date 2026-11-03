@@ -13,6 +13,7 @@ export * from './commands';
 export * from './competition';
 export * from './earnings';
 export * from './battlepass';
+export * from './gram';
 export * from './crafting';
 export * from './desktop';
 export * from './discord';
