@@ -1,14 +1,16 @@
 import { BinaryReader, BinaryWriter } from '@olympus/utils';
 import { describe, expect, it } from 'vitest';
 import { OlympusMessages } from '../../../OlympusMessages';
-import { GramCommentsEvent, GramFeedEvent, GramPhotosEvent, GramPostUpdateEvent } from '../../incoming/gram';
+import { GramCommentsEvent, GramFeedEvent, GramNewPostEvent, GramPhotosEvent, GramPostUpdateEvent, GramProfileEvent } from '../../incoming/gram';
 import { IncomingHeader } from '../../incoming/IncomingHeader';
-import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GramCommentComposer, GramDeleteCommentComposer, GramLikeComposer, GramPublishPhotoComposer, GramPublishTextComposer } from '../../outgoing/gram';
+import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GetGramProfileComposer, GramCommentComposer, GramDeleteCommentComposer, GramFollowComposer, GramLikeComposer, GramPublishPhotoComposer, GramPublishTextComposer } from '../../outgoing/gram';
 import { OutgoingHeader } from '../../outgoing/OutgoingHeader';
 import { GramCommentsParser } from './GramCommentsParser';
 import { GramFeedParser } from './GramFeedParser';
+import { GramNewPostParser } from './GramNewPostParser';
 import { GramPhotosParser } from './GramPhotosParser';
 import { GramPostUpdateParser } from './GramPostUpdateParser';
+import { GramProfileParser } from './GramProfileParser';
 
 class TestWrapper
 {
@@ -54,7 +56,7 @@ const writePost = (writer: BinaryWriter, postId: number, userId: number, usernam
 
 describe('gram packet contract', () =>
 {
-    it('uses headers 4850-4861 and registers every pair', () =>
+    it('uses headers 4850-4865 and registers every pair', () =>
     {
         const messages = new OlympusMessages();
 
@@ -70,6 +72,10 @@ describe('gram packet contract', () =>
         expect(IncomingHeader.GRAM_PHOTOS).toBe(4859);
         expect(OutgoingHeader.GRAM_PUBLISH_PHOTO).toBe(4860);
         expect(OutgoingHeader.GRAM_PUBLISH_TEXT).toBe(4861);
+        expect(IncomingHeader.GRAM_NEW_POST).toBe(4862);
+        expect(OutgoingHeader.GET_GRAM_PROFILE).toBe(4863);
+        expect(IncomingHeader.GRAM_PROFILE).toBe(4864);
+        expect(OutgoingHeader.GRAM_FOLLOW).toBe(4865);
 
         expect(messages.composers.get(4850)).toBe(GetGramFeedComposer);
         expect(messages.composers.get(4852)).toBe(GramLikeComposer);
@@ -79,10 +85,14 @@ describe('gram packet contract', () =>
         expect(messages.composers.get(4858)).toBe(GetGramPhotosComposer);
         expect(messages.composers.get(4860)).toBe(GramPublishPhotoComposer);
         expect(messages.composers.get(4861)).toBe(GramPublishTextComposer);
+        expect(messages.composers.get(4863)).toBe(GetGramProfileComposer);
+        expect(messages.composers.get(4865)).toBe(GramFollowComposer);
         expect(messages.events.get(4851)).toBe(GramFeedEvent);
         expect(messages.events.get(4853)).toBe(GramPostUpdateEvent);
         expect(messages.events.get(4855)).toBe(GramCommentsEvent);
         expect(messages.events.get(4859)).toBe(GramPhotosEvent);
+        expect(messages.events.get(4862)).toBe(GramNewPostEvent);
+        expect(messages.events.get(4864)).toBe(GramProfileEvent);
     });
 
     it('composes the request bodies in wire order', () =>
@@ -96,6 +106,8 @@ describe('gram packet contract', () =>
         expect(new GetGramPhotosComposer().getMessageArray()).toEqual([]);
         expect(new GramPublishPhotoComposer(945).getMessageArray()).toEqual([ 945 ]);
         expect(new GramPublishTextComposer('ciao hotel').getMessageArray()).toEqual([ 'ciao hotel' ]);
+        expect(new GetGramProfileComposer(7).getMessageArray()).toEqual([ 7 ]);
+        expect(new GramFollowComposer(7, true).getMessageArray()).toEqual([ 7, true ]);
     });
 
     it('parses a feed page with its posts', () =>
@@ -149,5 +161,25 @@ describe('gram packet contract', () =>
         const updateParser = new GramPostUpdateParser();
         expect(updateParser.parse(wrap(update))).toBe(true);
         expect(updateParser.data).toEqual({ postId: 20, likeCount: 5, commentCount: 2, likedByMe: true });
+    });
+
+    it('parses the new-post push and the profile header', () =>
+    {
+        const fresh = new BinaryWriter();
+        writePost(fresh, 21, 5, 'beta', 0, 0, false, 'ciao');
+        fresh.writeByte(1);
+
+        const newPostParser = new GramNewPostParser();
+        expect(newPostParser.parse(wrap(fresh))).toBe(true);
+        expect(newPostParser.data.inHome).toBe(true);
+        expect(newPostParser.data.post).toMatchObject({ postId: 21, userId: 5, username: 'beta', url: '', message: 'ciao', likeCount: 0, likedByMe: false });
+
+        const profile = new BinaryWriter();
+        profile.writeInt(5); profile.writeString('beta'); profile.writeString('hr-5'); profile.writeString('ciao a tutti');
+        profile.writeInt(3); profile.writeInt(12); profile.writeInt(7); profile.writeByte(0);
+
+        const profileParser = new GramProfileParser();
+        expect(profileParser.parse(wrap(profile))).toBe(true);
+        expect(profileParser.data).toEqual({ userId: 5, username: 'beta', figure: 'hr-5', motto: 'ciao a tutti', postCount: 3, followerCount: 12, followingCount: 7, followedByMe: false });
     });
 });

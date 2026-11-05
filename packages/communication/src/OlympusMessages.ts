@@ -37,7 +37,7 @@ import { PressKeybindComposer } from './messages';
 import { EarningsCenterEvent, EarningsClaimResultEvent, RequestEarningsCenterComposer, ClaimEarningsRewardComposer, ClaimAllEarningsRewardsComposer } from './messages';
 import { BuildersToolRoomStyleComposer, BuildersToolRoomWalkTileComposer, BuildersToolStyleComposer, BuildersToolWalkTileComposer, DeleteMentionComposer, FurniStyleEvent, MarkMentionsReadComposer, MentionReceivedEvent, MentionsListEvent, RequestMentionsComposer } from './messages';
 import { BattlePassEvent, ClaimBattlePassTierComposer, RequestBattlePassComposer } from './messages';
-import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GramCommentComposer, GramCommentsEvent, GramDeleteCommentComposer, GramFeedEvent, GramLikeComposer, GramPhotosEvent, GramPostUpdateEvent, GramPublishPhotoComposer, GramPublishTextComposer } from './messages';
+import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GetGramProfileComposer, GramCommentComposer, GramCommentsEvent, GramDeleteCommentComposer, GramFeedEvent, GramFollowComposer, GramLikeComposer, GramNewPostEvent, GramPhotosEvent, GramPostUpdateEvent, GramProfileEvent, GramPublishPhotoComposer, GramPublishTextComposer } from './messages';
 import { SaveVoiceMessageComposer, SendChatGifComposer } from './messages';
 export class OlympusMessages implements IMessageConfiguration
 {
@@ -641,6 +641,8 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.GRAM_POST_UPDATE, GramPostUpdateEvent);
         this._events.set(IncomingHeader.GRAM_COMMENTS, GramCommentsEvent);
         this._events.set(IncomingHeader.GRAM_PHOTOS, GramPhotosEvent);
+        this._events.set(IncomingHeader.GRAM_NEW_POST, GramNewPostEvent);
+        this._events.set(IncomingHeader.GRAM_PROFILE, GramProfileEvent);
         this._events.set(IncomingHeader.WIRED_REWARD, WiredRewardResultMessageEvent);
         this._events.set(IncomingHeader.WIRED_SAVE, WiredSaveSuccessEvent);
         this._events.set(IncomingHeader.WIRED_ERROR, WiredValidationErrorEvent);
@@ -1582,6 +1584,8 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.GET_GRAM_PHOTOS, GetGramPhotosComposer);
         this._composers.set(OutgoingHeader.GRAM_PUBLISH_PHOTO, GramPublishPhotoComposer);
         this._composers.set(OutgoingHeader.GRAM_PUBLISH_TEXT, GramPublishTextComposer);
+        this._composers.set(OutgoingHeader.GET_GRAM_PROFILE, GetGramProfileComposer);
+        this._composers.set(OutgoingHeader.GRAM_FOLLOW, GramFollowComposer);
         this._composers.set(OutgoingHeader.SEND_CHAT_GIF, SendChatGifComposer);
         this._composers.set(OutgoingHeader.SAVE_VOICE_MESSAGE, SaveVoiceMessageComposer);
     }
