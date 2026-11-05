@@ -15,6 +15,8 @@ export class IncomingHeader
     public static GRAM_POST_UPDATE = 4853;
     public static GRAM_COMMENTS = 4855;
     public static GRAM_PHOTOS = 4859;
+    public static GRAM_NEW_POST = 4862;
+    public static GRAM_PROFILE = 4864;
 
     // Original packets
     public static ACHIEVEMENT_LIST = 305;
