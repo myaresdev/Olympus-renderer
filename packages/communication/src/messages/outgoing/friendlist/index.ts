@@ -24,3 +24,5 @@ export * from './RequestMessengerConversationsComposer';
 export * from './RequestMessengerHistoryComposer';
 export * from './SendMessengerMessageComposer';
 export * from './MarkMessengerReadComposer';
+export * from './DeleteMessengerMessageComposer';
+export * from './ClearMessengerConversationComposer';
