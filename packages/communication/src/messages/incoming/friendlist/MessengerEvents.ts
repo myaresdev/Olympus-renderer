@@ -1,6 +1,6 @@
 import { IMessageEvent, IMessageParser } from '@olympus/api';
 import { MessageEvent } from '@olympus/events';
-import { MessengerConversationsParser, MessengerHistoryParser, MessengerMessageAckParser, MessengerMessageFailedParser, MessengerMessageParser, MessengerReadCursorParser } from '../../parser';
+import { MessengerConversationsParser, MessengerHistoryParser, MessengerMessageAckParser, MessengerMessageFailedParser, MessengerMessageParser, MessengerReadCursorParser, MessengerMessageDeletedParser } from '../../parser';
 
 abstract class TypedMessengerEvent<T extends IMessageParser> extends MessageEvent implements IMessageEvent
 {
@@ -13,3 +13,4 @@ export class MessengerMessageAckEvent extends TypedMessengerEvent<MessengerMessa
 export class MessengerMessageFailedEvent extends TypedMessengerEvent<MessengerMessageFailedParser> { constructor(callback: Function) { super(callback, MessengerMessageFailedParser); } }
 export class MessengerMessageEvent extends TypedMessengerEvent<MessengerMessageParser> { constructor(callback: Function) { super(callback, MessengerMessageParser); } }
 export class MessengerReadCursorEvent extends TypedMessengerEvent<MessengerReadCursorParser> { constructor(callback: Function) { super(callback, MessengerReadCursorParser); } }
+export class MessengerMessageDeletedEvent extends TypedMessengerEvent<MessengerMessageDeletedParser> { constructor(callback: Function) { super(callback, MessengerMessageDeletedParser); } }

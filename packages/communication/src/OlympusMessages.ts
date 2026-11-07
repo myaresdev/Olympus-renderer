@@ -5,7 +5,7 @@ import { RequestOfflineMessagesComposer } from './messages/outgoing/friendlist/R
 import { HotelViewLandingEvent, HotelViewLandingRequestComposer, HotelViewLandingSaveComposer, HotelViewLandingSaveSceneComposer, HotelViewLandingVoteComposer, HotelViewLandingResetVotesComposer } from './messages';
 import { RoomUnitHabbiconEvent, UseHabbiconComposer } from './messages';
 import { AddCustomFilterWordMessageComposer, CancelAllMarketplaceOffersMessageComposer, ClearOwnMarketplaceHistoryMessageComposer, CustomFilterResultEvent, GetCustomFilterMessageComposer, MakeMultipleOffersMessageComposer, MarketplaceCancelAllOffersResultEvent, MarketplaceClearOwnHistoryResultEvent, ModifyCustomFilterResultEvent, RemoveCustomFilterWordMessageComposer, WiredMenuSettingsComposer } from './messages';
-import { MarkMessengerReadComposer, MessengerConversationsEvent, MessengerHistoryEvent, MessengerMessageAckEvent, MessengerMessageFailedEvent, MessengerMessageEvent, MessengerReadCursorEvent, RequestMessengerConversationsComposer, RequestMessengerHistoryComposer, SendMessengerMessageComposer } from './messages';
+import { ClearMessengerConversationComposer, DeleteMessengerMessageComposer, MarkMessengerReadComposer, MessengerConversationsEvent, MessengerMessageDeletedEvent, MessengerHistoryEvent, MessengerMessageAckEvent, MessengerMessageFailedEvent, MessengerMessageEvent, MessengerReadCursorEvent, RequestMessengerConversationsComposer, RequestMessengerHistoryComposer, SendMessengerMessageComposer } from './messages';
 import { GetTraxEditorSongsComposer, TraxEditorBuySongComposer, TraxEditorDeleteSongComposer, TraxEditorErrorEvent, TraxEditorSaveSongComposer, TraxEditorSongsEvent } from './messages';
 import { SnowWarGetAllTimeFriendsLeaderboardComposer, SnowWarGetAllTimeLeaderboardComposer, SnowWarGetWeeklyFriendsLeaderboardComposer, SnowWarGetWeeklyLeaderboardComposer, SnowWarSelectArenaComposer } from './messages';
 import { GetRecyclerPrizesMessageComposer, RecyclerPrizesMessageEvent } from './messages';
@@ -193,6 +193,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.MESSENGER_MESSAGE_FAILED, MessengerMessageFailedEvent);
         this._events.set(IncomingHeader.MESSENGER_MESSAGE, MessengerMessageEvent);
         this._events.set(IncomingHeader.MESSENGER_READ_CURSOR, MessengerReadCursorEvent);
+        this._events.set(IncomingHeader.MESSENGER_MESSAGE_DELETED, MessengerMessageDeletedEvent);
         this._events.set(IncomingHeader.MESSENGER_REQUEST, NewFriendRequestEvent);
         this._events.set(IncomingHeader.MESSENGER_INVITE_ERROR, RoomInviteErrorEvent);
         this._events.set(IncomingHeader.MESSENGER_INVITE, RoomInviteEvent);
@@ -901,6 +902,8 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.REQUEST_MESSENGER_HISTORY, RequestMessengerHistoryComposer);
         this._composers.set(OutgoingHeader.SEND_MESSENGER_MESSAGE, SendMessengerMessageComposer);
         this._composers.set(OutgoingHeader.MARK_MESSENGER_READ, MarkMessengerReadComposer);
+        this._composers.set(OutgoingHeader.DELETE_MESSENGER_MESSAGE, DeleteMessengerMessageComposer);
+        this._composers.set(OutgoingHeader.CLEAR_MESSENGER_CONVERSATION, ClearMessengerConversationComposer);
         this._composers.set(OutgoingHeader.SEND_ROOM_INVITE, SendRoomInviteComposer);
         this._composers.set(OutgoingHeader.SET_RELATIONSHIP_STATUS, SetRelationshipStatusComposer);
         this._composers.set(OutgoingHeader.ADD_FRIEND_CATEGORY, AddFriendCategoryComposer);

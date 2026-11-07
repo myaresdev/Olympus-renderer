@@ -604,6 +604,7 @@ export class IncomingHeader
     public static MESSENGER_MESSAGE_FAILED = 4903;
     public static MESSENGER_MESSAGE = 4904;
     public static MESSENGER_READ_CURSOR = 4905;
+    public static MESSENGER_MESSAGE_DELETED = 4906;
     public static SNOWWAR_QUEUE_POSITION = 5001;
     public static SNOWWAR_START_LOBBY_COUNTER = 5003;
     public static SNOWWAR_GAME_ENDED = 5006;

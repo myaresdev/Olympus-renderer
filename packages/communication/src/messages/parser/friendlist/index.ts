@@ -31,3 +31,4 @@ export * from './MessengerMessageAckParser';
 export * from './MessengerMessageFailedParser';
 export * from './MessengerMessageParser';
 export * from './MessengerReadCursorParser';
+export * from './MessengerMessageDeletedParser';

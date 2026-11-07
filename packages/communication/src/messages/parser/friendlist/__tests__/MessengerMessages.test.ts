@@ -6,9 +6,12 @@ import {
     MessengerMessageAckParser,
     MessengerMessageFailedParser,
     MessengerMessageParser,
-    MessengerReadCursorParser
+    MessengerReadCursorParser,
+    MessengerMessageDeletedParser
 } from '..';
 import {
+    ClearMessengerConversationComposer,
+    DeleteMessengerMessageComposer,
     MarkMessengerReadComposer,
     RequestMessengerConversationsComposer,
     RequestMessengerHistoryComposer,
@@ -42,6 +45,8 @@ describe('messenger composers', () =>
         expect(new RequestMessengerHistoryComposer(42, 900, 30).getMessageArray()).toEqual([ 42, 900, 30 ]);
         expect(new SendMessengerMessageComposer(42, 7, 11, 0, 'hello', '').getMessageArray()).toEqual([ 42, 7, 11, 0, 'hello', '' ]);
         expect(new MarkMessengerReadComposer(42, 900).getMessageArray()).toEqual([ 42, 900 ]);
+        expect(new DeleteMessengerMessageComposer(900).getMessageArray()).toEqual([ 900 ]);
+        expect(new ClearMessengerConversationComposer(42).getMessageArray()).toEqual([ 42 ]);
     });
 });
 
@@ -90,5 +95,9 @@ describe('messenger parsers', () =>
         const read = new MessengerReadCursorParser();
         read.flush(); read.parse(wrapper(w => { w.writeInt(42); w.writeInt(7); w.writeInt(900); }));
         expect([ read.conversationId, read.readerId, read.messageId ]).toEqual([ 42, 7, 900 ]);
+
+        const deleted = new MessengerMessageDeletedParser();
+        deleted.flush(); deleted.parse(wrapper(w => { w.writeInt(42); w.writeInt(900); }));
+        expect([ deleted.conversationId, deleted.messageId ]).toEqual([ 42, 900 ]);
     });
 });

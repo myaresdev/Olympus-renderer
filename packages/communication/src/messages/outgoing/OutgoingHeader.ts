@@ -681,6 +681,8 @@ export class OutgoingHeader
     public static REQUEST_MESSENGER_HISTORY = 4901;
     public static SEND_MESSENGER_MESSAGE = 4902;
     public static MARK_MESSENGER_READ = 4903;
+    public static DELETE_MESSENGER_MESSAGE = 4904;
+    public static CLEAR_MESSENGER_CONVERSATION = 4905;
     public static SNOWWAR_LOAD_STAGE_READY = 6000;
     public static SNOWWAR_EXIT_GAME = 6001;
     public static SNOWWAR_WALK = 6003;
