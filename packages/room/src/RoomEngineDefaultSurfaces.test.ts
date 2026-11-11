@@ -20,9 +20,9 @@ describe('RoomEngine default surfaces', () =>
 {
     it('turns Arcturus "no paint" into the hotel default flat colours', () =>
     {
-        expect(RoomEngine.resolveFloorType('0.0')).toBe('#5E6B80');
-        expect(RoomEngine.resolveWallType('0.0')).toBe('#DEE4EE');
-        expect(RoomEngine.resolveFloorType(null)).toBe('#5E6B80');
+        expect(RoomEngine.resolveFloorType('0.0')).toBe('#C7CCD3');
+        expect(RoomEngine.resolveWallType('0.0')).toBe('#F6F6F7');
+        expect(RoomEngine.resolveFloorType(null)).toBe('#C7CCD3');
     });
 
     it('keeps a chosen paint untouched', () =>
@@ -45,7 +45,7 @@ describe('RoomPlane flat colour plane ids', () =>
 {
     it('reads a #rrggbb plane id as a tint over the plain material', () =>
     {
-        expect(RoomPlane.parseFlatColorId('#5E6B80')).toBe(0x5E6B80);
+        expect(RoomPlane.parseFlatColorId('#C7CCD3')).toBe(0xC7CCD3);
         expect(RoomPlane.parseFlatColorId('#eef0f3')).toBe(0xEEF0F3);
     });
 
