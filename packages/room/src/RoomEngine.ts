@@ -187,8 +187,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
        sends it explicitly. Both resolve here to the hotel's default surface, a flat colour by
        default (RoomPlane draws a #rrggbb plane id as the default material in that colour). */
     public static NO_PAINT: string = '0.0';
-    private static DEFAULT_FLOOR_TYPE: string = '#D9D6CF';
-    private static DEFAULT_WALL_TYPE: string = '#EEF0F3';
+    private static DEFAULT_FLOOR_TYPE: string = '#B4BAC2';
+    private static DEFAULT_WALL_TYPE: string = '#F3F4F6';
 
     public static defaultFloorType(): string
     {

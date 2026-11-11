@@ -128,6 +128,10 @@ export class RoomPlane implements IRoomPlane
         this._uniqueId = ++RoomPlane._uniqueIdCounter;
     }
 
+    // plain materials of room.nitro: the basic tile floor and the smooth white wall
+    public static FLAT_COLOR_MATERIAL_FLOOR: string = 'floor_64_1';
+    public static FLAT_COLOR_MATERIAL_WALL: string = 'wall_64_2';
+
     public static parseFlatColorId(planeId: string): number | null
     {
         if(!planeId || !/^#[0-9a-f]{6}$/i.test(planeId)) return null;
@@ -269,12 +273,15 @@ export class RoomPlane implements IRoomPlane
                 let plane = planeVisualizationData?.planes?.find(plane => (plane.id === planeId));
                 let assetCollection = roomCollection;
 
-                // a #rrggbb plane id is the default material in that flat colour (hotel default surfaces)
+                // a #rrggbb plane id is the plain material in that flat colour (hotel default surfaces)
                 const flatColor = RoomPlane.parseFlatColorId(planeId);
 
                 if(!plane && (flatColor !== null) && (planeType !== RoomPlane.TYPE_LANDSCAPE))
                 {
-                    plane = planeVisualizationData?.planes?.find(p => (p.id === 'default'));
+                    const materialId = (planeType === RoomPlane.TYPE_FLOOR) ? RoomPlane.FLAT_COLOR_MATERIAL_FLOOR : RoomPlane.FLAT_COLOR_MATERIAL_WALL;
+                    const usesMaterial = (p: typeof plane) => p.visualizations?.some(v => v.allLayers?.some(layer => ((layer as IAssetPlaneVisualizationLayer)?.materialId === materialId)));
+
+                    plane = planeVisualizationData?.planes?.find(usesMaterial) ?? planeVisualizationData?.planes?.find(p => (p.id === 'default'));
                 }
 
                 if(!plane && planeType === RoomPlane.TYPE_LANDSCAPE)
