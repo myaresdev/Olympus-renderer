@@ -183,10 +183,37 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         GetEventDispatcher().dispatchEvent(new RoomEngineEvent(RoomEngineEvent.DISPOSED, roomId));
     }
 
+    /* Arcturus stores "0.0" for "no paint" and skips the paint packet; the plugin's paint reset
+       sends it explicitly. Both resolve here to the hotel's default surface, a flat colour by
+       default (RoomPlane draws a #rrggbb plane id as the default material in that colour). */
+    public static NO_PAINT: string = '0.0';
+    private static DEFAULT_FLOOR_TYPE: string = '#D9D6CF';
+    private static DEFAULT_WALL_TYPE: string = '#EEF0F3';
+
+    public static defaultFloorType(): string
+    {
+        return GetConfiguration().getValue<string>('room.default.floor', RoomEngine.DEFAULT_FLOOR_TYPE) || RoomEngine.DEFAULT_FLOOR_TYPE;
+    }
+
+    public static defaultWallType(): string
+    {
+        return GetConfiguration().getValue<string>('room.default.wall', RoomEngine.DEFAULT_WALL_TYPE) || RoomEngine.DEFAULT_WALL_TYPE;
+    }
+
+    public static resolveFloorType(floorType: string): string
+    {
+        return (!floorType || (floorType === RoomEngine.NO_PAINT)) ? RoomEngine.defaultFloorType() : floorType;
+    }
+
+    public static resolveWallType(wallType: string): string
+    {
+        return (!wallType || (wallType === RoomEngine.NO_PAINT)) ? RoomEngine.defaultWallType() : wallType;
+    }
+
     public createRoomInstance(roomId: number, roomMap: RoomMapData): void
     {
-        let floorType = '111';
-        let wallType = '201';
+        let floorType = RoomEngine.defaultFloorType();
+        let wallType = RoomEngine.defaultWallType();
         let landscapeType = '1';
 
         if(!roomMap)
@@ -202,9 +229,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         {
             this._roomDatas.delete(roomId);
 
-            if(data.floorType) floorType = data.floorType;
+            if(data.floorType) floorType = RoomEngine.resolveFloorType(data.floorType);
 
-            if(data.wallType) wallType = data.wallType;
+            if(data.wallType) wallType = RoomEngine.resolveWallType(data.wallType);
 
             if(data.landscapeType) landscapeType = data.landscapeType;
         }
@@ -564,6 +591,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public updateRoomInstancePlaneType(roomId: number, floorType: string = null, wallType: string = null, landscapeType: string = null, skipModelUpdate: boolean = false): boolean
     {
+        if(floorType) floorType = RoomEngine.resolveFloorType(floorType);
+
+        if(wallType) wallType = RoomEngine.resolveWallType(wallType);
+
         const roomObject = this.getRoomOwnObject(roomId);
         const roomInstance = this.getRoomInstance(roomId);
 
