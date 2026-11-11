@@ -1,0 +1,23 @@
+import { IMessageComposer, IRoomSurfaceStyle } from '@olympus/api';
+
+type Wire = [number, number, number, number];
+
+export class SetRoomSurfaceStyleComposer implements IMessageComposer<Wire>
+{
+    private _data: Wire;
+
+    constructor(style: IRoomSurfaceStyle)
+    {
+        this._data = [style.floorAlpha, style.floorTint, style.wallAlpha, style.wallTint];
+    }
+
+    public getMessageArray()
+    {
+        return this._data;
+    }
+
+    public dispose(): void
+    {
+        return;
+    }
+}

@@ -9,6 +9,7 @@ export class IncomingHeader
 
     // BUILDERS TOOL (Olympus plugin)
     public static FURNI_STYLE = 4830;
+    public static ROOM_SURFACE_STYLE = 4835;
 
     // GRAM (Olympus plugin)
     public static GRAM_FEED = 4851;

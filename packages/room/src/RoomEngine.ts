@@ -1,4 +1,4 @@
-import { DEFAULT_FURNI_STYLE, IFurniStyle, IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@olympus/api';
+import { DEFAULT_FURNI_STYLE, DEFAULT_ROOM_SURFACE_STYLE, IFurniStyle, IRoomSurfaceStyle, IFurnitureStackingHeightMap, IGetImageListener, IImageResult, ILegacyWallGeometry, IObjectData, IPetColorResult, IPetCustomPart, IRoomAreaSelectionManager, IRoomContentListener, IRoomContentLoader, IRoomCreator, IRoomEngine, IRoomEngineServices, IRoomGeometry, IRoomInstance, IRoomManager, IRoomManagerListener, IRoomObject, IRoomObjectController, IRoomObjectModel, IRoomRenderer, IRoomRenderingCanvas, IRoomSessionManager, ISelectedRoomObjectData, ISessionDataManager, ITileObjectMap, IUpdateReceiver, IVector3D, LegacyDataType, MouseEventType, ObjectDataFactory, PetFigureData, RoomControllerLevel, RoomObjectCategory, RoomObjectOperationType, RoomObjectUserType, RoomObjectVariable, ToolbarIconEnum } from '@olympus/api';
 import { GetCommunication, RenderRoomMessageComposer, RenderRoomThumbnailMessageComposer } from '@olympus/communication';
 import { GetConfiguration } from '@olympus/configuration';
 import { BadgeImageReadyEvent, GetEventDispatcher, NitroToolbarAnimateIconEvent, RoomBackgroundColorEvent, RoomDragEvent, RoomEngineAreaHideStateEvent, RoomEngineEvent, RoomEngineObjectEvent, RoomObjectEvent, RoomObjectFurnitureActionEvent, RoomObjectMouseEvent, RoomSessionEvent, RoomToObjectOwnAvatarMoveEvent } from '@olympus/events';
@@ -239,6 +239,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         const instance = this.setupRoomInstance(roomId, roomMap, floorType, wallType, landscapeType, this.getRoomInstanceModelName(roomId));
 
         if(!instance) return;
+
+        if(data?.surfaceStyle) this.applyRoomSurfaceStyle(this.getRoomOwnObject(roomId), data.surfaceStyle);
 
         this._roomAllowsDragging = true;
 
@@ -640,6 +642,46 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         }
 
         return true;
+    }
+
+    /* The plugin sends the style with the room entry, before the room object exists: it waits in RoomData. */
+    public updateRoomSurfaceStyle(roomId: number, style: IRoomSurfaceStyle): boolean
+    {
+        const roomObject = this.getRoomOwnObject(roomId);
+
+        if(!roomObject)
+        {
+            let roomData = this._roomDatas.get(roomId);
+
+            if(!roomData)
+            {
+                roomData = new RoomData(roomId, null);
+
+                this._roomDatas.set(roomId, roomData);
+            }
+
+            roomData.surfaceStyle = style;
+
+            return true;
+        }
+
+        this.applyRoomSurfaceStyle(roomObject, style);
+
+        return true;
+    }
+
+    private applyRoomSurfaceStyle(roomObject: IRoomObjectController, style: IRoomSurfaceStyle): void
+    {
+        const model = roomObject?.model;
+
+        if(!model) return;
+
+        const resolved = { ...DEFAULT_ROOM_SURFACE_STYLE, ...style };
+
+        model.setValue(RoomObjectVariable.ROOM_FLOOR_ALPHA, resolved.floorAlpha);
+        model.setValue(RoomObjectVariable.ROOM_FLOOR_TINT, resolved.floorTint);
+        model.setValue(RoomObjectVariable.ROOM_WALL_ALPHA, resolved.wallAlpha);
+        model.setValue(RoomObjectVariable.ROOM_WALL_TINT, resolved.wallTint);
     }
 
     public updateAreaHide(roomId: number, furniId: number, on: boolean, rootX: number, rootY: number, width: number, length: number, invert: boolean): boolean
