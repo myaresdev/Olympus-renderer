@@ -1,3 +1,4 @@
+import { IRoomSurfaceStyle } from '@olympus/api';
 import { RoomMapData } from '../object';
 
 export class RoomData
@@ -7,6 +8,7 @@ export class RoomData
     private _floorType: string;
     private _wallType: string;
     private _landscapeType: string;
+    private _surfaceStyle: IRoomSurfaceStyle;
 
     constructor(roomId: number, data: RoomMapData)
     {
@@ -15,6 +17,7 @@ export class RoomData
         this._floorType = null;
         this._wallType = null;
         this._landscapeType = null;
+        this._surfaceStyle = null;
     }
 
     public get roomId(): number
@@ -55,5 +58,15 @@ export class RoomData
     public set landscapeType(type: string)
     {
         this._landscapeType = type;
+    }
+
+    public get surfaceStyle(): IRoomSurfaceStyle
+    {
+        return this._surfaceStyle;
+    }
+
+    public set surfaceStyle(style: IRoomSurfaceStyle)
+    {
+        this._surfaceStyle = style;
     }
 }

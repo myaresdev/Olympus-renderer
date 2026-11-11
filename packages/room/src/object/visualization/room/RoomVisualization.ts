@@ -46,6 +46,10 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
     private _redColor: number = 0xFFFFFF;
     private _greenColor: number = 0xFFFFFF;
     private _blueColor: number = 0xFFFFFF;
+    private _floorAlpha: number = 100;
+    private _floorTint: number = -1;
+    private _wallAlpha: number = 100;
+    private _wallTint: number = -1;
     private _wallType: string = null;
     private _floorType: string = null;
     private _landscapeType: string = null;
@@ -149,6 +153,8 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
         if(this.updatePlaneTexturesAndVisibilities(objectModel)) needsUpdate = true;
 
+        if(this.updateSurfaceStyle(objectModel)) needsUpdate = true;
+
         if(this.updatePlanes(geometry, geometryUpdate, time, needsUpdate)) needsUpdate = true;
 
         if(needsUpdate)
@@ -163,23 +169,28 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
 
                 if(sprite && plane && (plane.type !== RoomPlane.TYPE_LANDSCAPE))
                 {
+                    const tint = (plane.type === RoomPlane.TYPE_FLOOR) ? this._floorTint : this._wallTint;
+                    let colorValue = (tint >= 0) ? tint : plane.color;
+
                     if(this._colorBackgroundOnly)
                     {
-                        let colorValue = plane.color;
-
                         const red = (((colorValue & 0xFF) * this._redColor) / 0xFF);
                         const green = ((((colorValue >> 8) & 0xFF) * this._greenColor) / 0xFF);
                         const blue = ((((colorValue >> 16) & 0xFF) * this._blueColor) / 0xFF);
                         const alpha = (colorValue >> 24);
 
                         colorValue = ((((alpha << 24) + (blue << 16)) + (green << 8)) + red);
+                    }
 
-                        sprite.color = colorValue;
-                    }
-                    else
-                    {
-                        sprite.color = plane.color;
-                    }
+                    sprite.color = colorValue;
+                }
+
+                // landscapes sit in the wall: they fade with it
+                if(sprite && plane)
+                {
+                    const alphaPercent = (plane.type === RoomPlane.TYPE_FLOOR) ? this._floorAlpha : this._wallAlpha;
+
+                    sprite.alpha = Math.round((Math.max(0, Math.min(100, alphaPercent)) * 0xFF) / 100);
                 }
 
                 index++;
@@ -275,6 +286,25 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
         result = this.updatePlaneVisibility(floorVisibility, wallVisibility, landscapeVisibility) ? true : result;
 
         return result;
+    }
+
+    private updateSurfaceStyle(model: IRoomObjectModel): boolean
+    {
+        if(this.updateModelCounter === model.updateCounter) return false;
+
+        const floorAlpha = model.getValue<number>(RoomObjectVariable.ROOM_FLOOR_ALPHA) ?? 100;
+        const floorTint = model.getValue<number>(RoomObjectVariable.ROOM_FLOOR_TINT) ?? -1;
+        const wallAlpha = model.getValue<number>(RoomObjectVariable.ROOM_WALL_ALPHA) ?? 100;
+        const wallTint = model.getValue<number>(RoomObjectVariable.ROOM_WALL_TINT) ?? -1;
+
+        if((floorAlpha === this._floorAlpha) && (floorTint === this._floorTint) && (wallAlpha === this._wallAlpha) && (wallTint === this._wallTint)) return false;
+
+        this._floorAlpha = floorAlpha;
+        this._floorTint = floorTint;
+        this._wallAlpha = wallAlpha;
+        this._wallTint = wallTint;
+
+        return true;
     }
 
     private updateMasks(model: IRoomObjectModel): boolean

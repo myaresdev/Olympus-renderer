@@ -1,6 +1,7 @@
 import { IRoomInstance, IRoomObjectController } from '../../room';
 import { IVector3D } from '../../utils';
 import { IFurniStyle } from './IFurniStyle';
+import { IRoomSurfaceStyle } from './IRoomSurfaceStyle';
 import { IObjectData, IRoomMapData } from './object';
 import { IFurnitureStackingHeightMap, ILegacyWallGeometry } from './utils';
 
@@ -36,6 +37,7 @@ export interface IRoomCreator
     updateRoomObjectFloorHeight(roomId: number, objectId: number, height: number): boolean;
     updateRoomObjectFloorExpiration(roomId: number, objectId: number, expires: number): boolean;
     updateRoomObjectFurniStyle(roomId: number, objectId: number, style: IFurniStyle): boolean;
+    updateRoomSurfaceStyle(roomId: number, style: IRoomSurfaceStyle): boolean;
     updateRoomObjectWallExpiration(roomId: number, objectId: number, expires: number): boolean;
     rollRoomObjectFloor(roomId: number, objectId: number, location: IVector3D, targetLocation: IVector3D, duration?: number, direction?: IVector3D, elapsed?: number, anchorObject?: IRoomObjectController, anchorOffset?: IVector3D): void;
     addRoomObjectUser(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, headDirection: number, type: number, figure: string): boolean;

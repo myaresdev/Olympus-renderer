@@ -6,6 +6,7 @@ import { IGetImageListener } from './IGetImageListener';
 import { IImageResult } from './IImageResult';
 import { IPetColorResult } from './IPetColorResult';
 import { IRoomObjectEventManager } from './IRoomObjectEventManager';
+import { IRoomSurfaceStyle } from './IRoomSurfaceStyle';
 import { IObjectData, IRoomMapData } from './object';
 
 export interface IRoomEngine
@@ -24,6 +25,7 @@ export interface IRoomEngine
     updateRoomInstancePlaneVisibility(roomId: number, wallVisible: boolean, floorVisible?: boolean): boolean;
     updateRoomInstancePlaneThickness(roomId: number, wallThickness: number, floorThickness: number): boolean;
     updateRoomInstancePlaneType(roomId: number, floorType?: string, wallType?: string, landscapeType?: string, forceUpdate?: boolean): boolean;
+    updateRoomSurfaceStyle(roomId: number, style: IRoomSurfaceStyle): boolean;
     updateAreaHide(roomId: number, furniId: number, on: boolean, rootX: number, rootY: number, width: number, length: number, invert: boolean): boolean;
     updateObjectRoomColor(roomId: number, color: number, light: number, backgroundOnly: boolean): boolean;
     getRoomInstanceGeometry(roomId: number, canvasId?: number): IRoomGeometry;

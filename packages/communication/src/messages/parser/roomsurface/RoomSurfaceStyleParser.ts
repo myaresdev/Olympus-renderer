@@ -1,0 +1,32 @@
+import { IMessageDataWrapper, IMessageParser, IRoomSurfaceStyle } from '@olympus/api';
+
+export class RoomSurfaceStyleParser implements IMessageParser
+{
+    private _style: IRoomSurfaceStyle;
+
+    public flush(): boolean
+    {
+        this._style = null;
+
+        return true;
+    }
+
+    public parse(wrapper: IMessageDataWrapper): boolean
+    {
+        if(!wrapper) return false;
+
+        this._style = {
+            floorAlpha: wrapper.readInt(),
+            floorTint: wrapper.readInt(),
+            wallAlpha: wrapper.readInt(),
+            wallTint: wrapper.readInt()
+        };
+
+        return true;
+    }
+
+    public get style(): IRoomSurfaceStyle
+    {
+        return this._style;
+    }
+}

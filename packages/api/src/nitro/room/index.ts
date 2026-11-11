@@ -5,6 +5,7 @@ export * from './IPetColorResult';
 export * from './IRoomContentListener';
 export * from './IRoomContentLoader';
 export * from './IFurniStyle';
+export * from './IRoomSurfaceStyle';
 export * from './IRoomCreator';
 export * from './IRoomEngine';
 export * from './IRoomEngineServices';
