@@ -128,6 +128,13 @@ export class RoomPlane implements IRoomPlane
         this._uniqueId = ++RoomPlane._uniqueIdCounter;
     }
 
+    public static parseFlatColorId(planeId: string): number | null
+    {
+        if(!planeId || !/^#[0-9a-f]{6}$/i.test(planeId)) return null;
+
+        return parseInt(planeId.slice(1), 16);
+    }
+
     public dispose(): void
     {
         this._location = null;
@@ -262,6 +269,14 @@ export class RoomPlane implements IRoomPlane
                 let plane = planeVisualizationData?.planes?.find(plane => (plane.id === planeId));
                 let assetCollection = roomCollection;
 
+                // a #rrggbb plane id is the default material in that flat colour (hotel default surfaces)
+                const flatColor = RoomPlane.parseFlatColorId(planeId);
+
+                if(!plane && (flatColor !== null) && (planeType !== RoomPlane.TYPE_LANDSCAPE))
+                {
+                    plane = planeVisualizationData?.planes?.find(p => (p.id === 'default'));
+                }
+
                 if(!plane && planeType === RoomPlane.TYPE_LANDSCAPE)
                 {
                     const landscapeCollection = GetAssetManager().getCollection('landscape');
@@ -324,7 +339,7 @@ export class RoomPlane implements IRoomPlane
                 const layers = planeVisualization?.allLayers ?? [];
                 const colorLayer = layers.find(layer => (layer as IAssetPlaneVisualizationLayer)?.color !== undefined) as IAssetPlaneVisualizationLayer;
                 const materialLayers = layers.filter(layer => (layer as IAssetPlaneVisualizationLayer)?.materialId) as IAssetPlaneVisualizationLayer[];
-                const planeColor = colorLayer?.color;
+                const planeColor = (flatColor !== null) ? flatColor : colorLayer?.color;
                 const baseMaterialId = materialLayers[0]?.materialId;
                 const foregroundMaterialId = materialLayers[1]?.materialId;
                 const baseAlignBottom = materialLayers[0]?.align === 'bottom';
