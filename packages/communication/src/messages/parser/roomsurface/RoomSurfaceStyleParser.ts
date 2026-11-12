@@ -19,7 +19,9 @@ export class RoomSurfaceStyleParser implements IMessageParser
             floorAlpha: wrapper.readInt(),
             floorTint: wrapper.readInt(),
             wallAlpha: wrapper.readInt(),
-            wallTint: wrapper.readInt()
+            wallTint: wrapper.readInt(),
+            // A plugin that predates the background colour stops after the wall tint.
+            backgroundColor: (wrapper.bytesAvailable ? wrapper.readInt() : -1)
         };
 
         return true;

@@ -23,7 +23,7 @@ describe('RoomEngine.updateRoomSurfaceStyle', () =>
         const model = new RoomObjectModel();
         const engine = fixture({ model });
 
-        expect(engine.updateRoomSurfaceStyle(57, { floorAlpha: 40, floorTint: -1, wallAlpha: 0, wallTint: 0x336699 })).toBe(true);
+        expect(engine.updateRoomSurfaceStyle(57, { floorAlpha: 40, floorTint: -1, wallAlpha: 0, wallTint: 0x336699, backgroundColor: -1 })).toBe(true);
 
         expect(model.getValue(RoomObjectVariable.ROOM_FLOOR_ALPHA)).toBe(40);
         expect(model.getValue(RoomObjectVariable.ROOM_FLOOR_TINT)).toBe(-1);
@@ -34,7 +34,7 @@ describe('RoomEngine.updateRoomSurfaceStyle', () =>
     it('parks the style in RoomData until the room object exists', () =>
     {
         const engine = fixture(null);
-        const style = { floorAlpha: 100, floorTint: 0xFF0000, wallAlpha: 100, wallTint: -1 };
+        const style = { floorAlpha: 100, floorTint: 0xFF0000, wallAlpha: 100, wallTint: -1, backgroundColor: 0x87CEEB };
 
         expect(engine.updateRoomSurfaceStyle(57, style)).toBe(true);
         expect((engine as any)._roomDatas.get(57).surfaceStyle).toEqual(style);
