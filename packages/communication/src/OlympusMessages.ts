@@ -35,7 +35,7 @@ import { ChestDataEvent, ChestDepositComposer, ChestDepositFurniComposer, ChestD
 import { SoundboardCatalogEvent, SoundboardCatalogReorderComposer, SoundboardCatalogRequestComposer, SoundboardCatalogResultEvent, SoundboardCatalogUpsertComposer, SoundboardPlayComposer, SoundboardPlayDeniedEvent, SoundboardPlayEvent, SoundboardRequestSettingsComposer, SoundboardSaveVolumeComposer, SoundboardSetEnabledComposer, SoundboardSettingsEvent } from './messages';
 import { PressKeybindComposer } from './messages';
 import { EarningsCenterEvent, EarningsClaimResultEvent, RequestEarningsCenterComposer, ClaimEarningsRewardComposer, ClaimAllEarningsRewardsComposer } from './messages';
-import { BuildersToolRoomStyleComposer, BuildersToolRoomWalkTileComposer, BuildersToolStyleComposer, BuildersToolWalkTileComposer, DeleteMentionComposer, FurniStyleEvent, MarkMentionsReadComposer, MentionReceivedEvent, MentionsListEvent, RequestMentionsComposer, RoomSurfaceStyleEvent, SetRoomSurfaceStyleComposer } from './messages';
+import { BuildersToolRoomStyleComposer, BuildersToolRoomWalkTileComposer, BuildersToolStyleComposer, BuildersToolWalkTileComposer, DeleteMentionComposer, FurniStyleEvent, MarkMentionsReadComposer, MentionReceivedEvent, MentionsListEvent, RequestMentionsComposer, RoomAmbientEvent, RoomSurfaceStyleEvent, SetRoomAmbientComposer, SetRoomSurfaceStyleComposer } from './messages';
 import { BattlePassEvent, ClaimBattlePassTierComposer, RequestBattlePassComposer } from './messages';
 import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GetGramProfileComposer, GramCommentComposer, GramCommentsEvent, GramDeleteCommentComposer, GramFeedEvent, GramFollowComposer, GramLikeComposer, GramNewPostEvent, GramPhotosEvent, GramPostUpdateEvent, GramProfileEvent, GramPublishPhotoComposer, GramPublishTextComposer } from './messages';
 import { SaveVoiceMessageComposer, SendChatGifComposer } from './messages';
@@ -370,6 +370,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.MENTION_RECEIVED, MentionReceivedEvent);
         this._events.set(IncomingHeader.FURNI_STYLE, FurniStyleEvent);
         this._events.set(IncomingHeader.ROOM_SURFACE_STYLE, RoomSurfaceStyleEvent);
+        this._events.set(IncomingHeader.ROOM_AMBIENT, RoomAmbientEvent);
         this._events.set(IncomingHeader.MENTIONS_LIST, MentionsListEvent);
 
         // MODERATION
@@ -1398,6 +1399,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.BUILDERS_TOOL_WALK_TILE, BuildersToolWalkTileComposer);
         this._composers.set(OutgoingHeader.BUILDERS_TOOL_ROOM_STYLE, BuildersToolRoomStyleComposer);
         this._composers.set(OutgoingHeader.SET_ROOM_SURFACE_STYLE, SetRoomSurfaceStyleComposer);
+        this._composers.set(OutgoingHeader.SET_ROOM_AMBIENT, SetRoomAmbientComposer);
         this._composers.set(OutgoingHeader.BUILDERS_TOOL_ROOM_WALK_TILE, BuildersToolRoomWalkTileComposer);
 
         // BOTS
