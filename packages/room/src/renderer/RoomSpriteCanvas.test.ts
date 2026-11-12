@@ -192,22 +192,25 @@ describe('RoomSpriteCanvas', () =>
         expect(RoomSpriteCanvas.getMasterFilterResolution(scale)).toBe(resolution);
     });
 
-    it('moves the master filters to 1/scale below 1x and back to 1', () =>
+    it('moves the master and display filters to 1/scale below 1x and back to 1', () =>
     {
         const filter = { resolution: 1 as number | 'inherit' };
+        const displayFilter = { resolution: 1 as number | 'inherit' };
         const canvas = Object.create(RoomSpriteCanvas.prototype) as RoomSpriteCanvas & Record<string, unknown>;
 
-        Object.assign(canvas, { _master: { filters: [filter] }, _scale: 0.5 });
+        Object.assign(canvas, { _master: { filters: [filter] }, _display: { filters: [displayFilter] }, _scale: 0.5 });
 
         (canvas as any).syncMasterFilterResolution();
 
         expect(filter.resolution).toBe(2);
+        expect(displayFilter.resolution).toBe(2);
 
         canvas._scale = 1;
 
         (canvas as any).syncMasterFilterResolution();
 
         expect(filter.resolution).toBe(1);
+        expect(displayFilter.resolution).toBe(1);
     });
 });
 

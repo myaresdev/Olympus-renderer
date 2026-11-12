@@ -765,7 +765,8 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
     }
 
     /**
-     * The master filters (the room's adjustment filter) render the room into
+     * The room filters (the adjustment filter, on the display so the backdrop
+     * on the master stays out of it) render the room into
      * their own texture at resolution 1, i.e. one logical pixel, and only then
      * blit it to the canvas. Below 1x that texture would sample the sprites
      * nearest at the display scale and drop texels; rendering it at 1/scale
@@ -780,15 +781,18 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
 
     private syncMasterFilterResolution(): void
     {
-        const filters = this._master?.filters;
-
-        if(!filters?.length) return;
-
         const resolution = RoomSpriteCanvas.getMasterFilterResolution(this._scale);
 
-        for(const filter of filters)
+        for(const container of [ this._master, this._display ])
         {
-            if(filter.resolution !== resolution) filter.resolution = resolution;
+            const filters = container?.filters;
+
+            if(!filters?.length) continue;
+
+            for(const filter of filters)
+            {
+                if(filter.resolution !== resolution) filter.resolution = resolution;
+            }
         }
     }
 
