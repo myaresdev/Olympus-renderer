@@ -13,6 +13,7 @@ export class OutgoingHeader
     public static BUILDERS_TOOL_WALK_TILE = 4832;
     public static BUILDERS_TOOL_ROOM_STYLE = 4833;
     public static SET_ROOM_SURFACE_STYLE = 4836;
+    public static SET_ROOM_AMBIENT = 4838;
     public static BUILDERS_TOOL_ROOM_WALK_TILE = 4834;
 
     // GRAM (Olympus plugin)

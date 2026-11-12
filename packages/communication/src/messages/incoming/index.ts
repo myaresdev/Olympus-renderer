@@ -51,6 +51,7 @@ export * from './landingview';
 export * from './landingview/votes';
 export * from './marketplace';
 export * from './furnistyle';
+export * from './roomambient';
 export * from './roomsurface';
 export * from './mentions';
 export * from './moderation';
