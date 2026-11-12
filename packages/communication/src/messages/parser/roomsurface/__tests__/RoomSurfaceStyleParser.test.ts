@@ -1,5 +1,6 @@
 import { BinaryReader, BinaryWriter } from '@olympus/utils';
 import { describe, expect, it } from 'vitest';
+import { SetRoomSurfaceStyleComposer } from '../../../outgoing/roomsurface/SetRoomSurfaceStyleComposer';
 import { RoomSurfaceStyleParser } from '../RoomSurfaceStyleParser';
 
 class TestWrapper
@@ -17,17 +18,35 @@ class TestWrapper
     get bytesAvailable() { return this.reader.remaining() > 0; }
 }
 
+const parse = (ints: number[]) =>
+{
+    const w = new BinaryWriter();
+
+    for(const value of ints) w.writeInt(value);
+
+    const parser = new RoomSurfaceStyleParser();
+    parser.flush();
+    parser.parse(new TestWrapper(new BinaryReader(w.getBuffer())) as any);
+
+    return parser.style;
+};
+
 describe('RoomSurfaceStyleParser', () =>
 {
-    it('reads floor then wall, alpha then tint', () =>
+    it('reads floor then wall, alpha then tint, then the background colour', () =>
     {
-        const w = new BinaryWriter();
-        w.writeInt(40); w.writeInt(-1); w.writeInt(100); w.writeInt(0x336699);
+        expect(parse([40, -1, 100, 0x336699, 0x87CEEB])).toEqual({ floorAlpha: 40, floorTint: -1, wallAlpha: 100, wallTint: 0x336699, backgroundColor: 0x87CEEB });
+    });
 
-        const parser = new RoomSurfaceStyleParser();
-        parser.flush();
-        parser.parse(new TestWrapper(new BinaryReader(w.getBuffer())) as any);
+    it('leaves the background on the stock black for a plugin that predates it', () =>
+    {
+        expect(parse([40, -1, 100, 0x336699])).toEqual({ floorAlpha: 40, floorTint: -1, wallAlpha: 100, wallTint: 0x336699, backgroundColor: -1 });
+    });
 
-        expect(parser.style).toEqual({ floorAlpha: 40, floorTint: -1, wallAlpha: 100, wallTint: 0x336699 });
+    it('round-trips what SetRoomSurfaceStyleComposer writes', () =>
+    {
+        const style = { floorAlpha: 70, floorTint: 0x112233, wallAlpha: 90, wallTint: -1, backgroundColor: 0x203040 };
+
+        expect(parse(new SetRoomSurfaceStyleComposer(style).getMessageArray())).toEqual(style);
     });
 });
