@@ -18,18 +18,26 @@ class TestWrapper
     get bytesAvailable() { return this.reader.remaining() > 0; }
 }
 
-const parse = (ints: number[]) =>
+const parser = (ints: number[], clock?: { seconds: number; timeZone: string }) =>
 {
     const w = new BinaryWriter();
 
     for(const value of ints) w.writeInt(value);
 
+    if(clock)
+    {
+        w.writeInt(clock.seconds);
+        w.writeString(clock.timeZone);
+    }
+
     const parser = new RoomAmbientParser();
     parser.flush();
     parser.parse(new TestWrapper(new BinaryReader(w.getBuffer())) as any);
 
-    return parser.ambient;
+    return parser;
 };
+
+const parse = (ints: number[]) => parser(ints).ambient;
 
 describe('RoomAmbientParser', () =>
 {
@@ -66,5 +74,15 @@ describe('RoomAmbientParser', () =>
         };
 
         expect(parse(new SetRoomAmbientComposer(ambient).getMessageArray())).toEqual(ambient);
+    });
+
+    it('reads the hotel clock appended last, and none from a plugin that predates it', () =>
+    {
+        const ints = [1, 1, 0xFFEEDD, 90, 110, 100, 1, 420, 0xFFC9A3, 95, 100, 100];
+        const stamped = parser(ints, { seconds: 1761300000, timeZone: 'Europe/Rome' });
+
+        expect(stamped.clock).toEqual({ seconds: 1761300000, timeZone: 'Europe/Rome' });
+        expect(stamped.ambient.keyframes).toHaveLength(1);
+        expect(parser(ints).clock).toEqual({ seconds: 0, timeZone: '' });
     });
 });

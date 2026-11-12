@@ -1,12 +1,15 @@
 import { IMessageDataWrapper, IMessageParser, IRoomAmbient, IRoomAmbientGrade } from '@olympus/api';
+import { IHotelViewClock } from '../landingview/HotelViewLandingParser';
 
 export class RoomAmbientParser implements IMessageParser
 {
     private _ambient: IRoomAmbient;
+    private _clock: IHotelViewClock = { seconds: 0, timeZone: '' };
 
     public flush(): boolean
     {
         this._ambient = null;
+        this._clock = { seconds: 0, timeZone: '' };
 
         return true;
     }
@@ -33,6 +36,9 @@ export class RoomAmbientParser implements IMessageParser
 
         this._ambient = { enabled, mode, fixed, keyframes };
 
+        // The clock the daily cycle is resolved on, same tail as the landing packet.
+        if(wrapper.bytesAvailable) this._clock = { seconds: wrapper.readInt(), timeZone: wrapper.readString() };
+
         return true;
     }
 
@@ -49,5 +55,10 @@ export class RoomAmbientParser implements IMessageParser
     public get ambient(): IRoomAmbient
     {
         return this._ambient;
+    }
+
+    public get clock(): IHotelViewClock
+    {
+        return this._clock;
     }
 }
