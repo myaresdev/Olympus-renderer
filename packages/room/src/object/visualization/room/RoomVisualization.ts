@@ -10,6 +10,7 @@ import { RoomPlaneParser } from '../../RoomPlaneParser';
 import { RoomObjectSpriteVisualization } from '../RoomObjectSpriteVisualization';
 import { RoomPlane } from './RoomPlane';
 import { RoomVisualizationData } from './RoomVisualizationData';
+import { shadeSurfaceTint } from './utils';
 
 export class RoomVisualization extends RoomObjectSpriteVisualization implements IPlaneVisualization
 {
@@ -170,7 +171,7 @@ export class RoomVisualization extends RoomObjectSpriteVisualization implements 
                 if(sprite && plane && (plane.type !== RoomPlane.TYPE_LANDSCAPE))
                 {
                     const tint = (plane.type === RoomPlane.TYPE_FLOOR) ? this._floorTint : this._wallTint;
-                    let colorValue = (tint >= 0) ? tint : plane.color;
+                    let colorValue = (tint >= 0) ? shadeSurfaceTint(tint, plane.color) : plane.color;
 
                     if(this._colorBackgroundOnly)
                     {
