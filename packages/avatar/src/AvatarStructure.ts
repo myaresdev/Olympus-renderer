@@ -134,9 +134,9 @@ export class AvatarStructure
         return palette.getColor(colorIds[colorIndex]);
     }
 
-    public getBodyPartData(animation: string, frameCount: number, spriteId: string): AvatarAnimationLayerData
+    public getBodyPartData(animation: string, frameCount: number, spriteId: string, actionName: string = null): AvatarAnimationLayerData
     {
-        return this._animationManager.getLayerData(animation, frameCount, spriteId) as AvatarAnimationLayerData;
+        return this._animationManager.getLayerData(animation, frameCount, spriteId, actionName) as AvatarAnimationLayerData;
     }
 
     public getAnimation(name: string): Animation
