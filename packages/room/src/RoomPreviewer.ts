@@ -69,6 +69,8 @@ export class RoomPreviewer
     private _backgroundColor: number | null = 0x000000;
     private _backgroundImageUrl: string = null;
     private _backgroundImageTexture: Texture = null;
+    private _backgroundDrawnTexture: Texture = null;
+    private _backgroundDrawnPicture: Texture = null;
     private _backgroundImageFocus: Point = new Point(0.5, 0.5);
     private _backgroundImageFollowsZoom: boolean = true;
     private _backgroundSprite: Sprite = null;
@@ -116,12 +118,7 @@ export class RoomPreviewer
             GetEventDispatcher().removeEventListener(RoomEngineEvent.INITIALIZED, this.onRoomInitializedonRoomInitialized);
         }
 
-        if(this._backgroundSprite)
-        {
-            this._backgroundSprite.destroy();
-
-            this._backgroundSprite = null;
-        }
+        this.releaseBackgroundSprite();
 
         if(this._planeParser)
         {
@@ -1418,10 +1415,80 @@ export class RoomPreviewer
 
     private releaseBackgroundSprite(): void
     {
-        if(!this._backgroundSprite) return;
+        if(this._backgroundSprite)
+        {
+            this._backgroundSprite.destroy();
+            this._backgroundSprite = null;
+        }
 
-        this._backgroundSprite.destroy();
-        this._backgroundSprite = null;
+        this._backgroundDrawnTexture?.destroy(true);
+        this._backgroundDrawnTexture = null;
+        this._backgroundDrawnPicture = null;
+    }
+
+    /**
+     * Hands the sprite the picture at the size it is drawn at, so the GPU lays it one pixel
+     * on one. Left to shrink it, the GPU blends in a smaller mip level stretched back up,
+     * and a stretched thin diagonal - the grout of the stage floor - comes out beaded at
+     * every size but an exact halving, the one the catalog happens to land on.
+     */
+    private drawBackgroundPicture(picture: Texture, width: number, height: number): void
+    {
+        const stale = this._backgroundDrawnTexture;
+
+        if(!stale || (this._backgroundDrawnPicture !== picture) || (stale.width !== width) || (stale.height !== height))
+        {
+            const image = (picture.source?.resource as CanvasImageSource);
+            const resampled = ((image && ((picture.width !== width) || (picture.height !== height))) ? RoomPreviewer.resamplePicture(image, picture.width, picture.height, width, height) : null);
+
+            this._backgroundDrawnTexture = (resampled ? new Texture({ source: new ImageSource({ resource: resampled, scaleMode: 'linear' }) }) : null);
+            this._backgroundDrawnPicture = picture;
+        }
+
+        const drawn = (this._backgroundDrawnTexture ?? picture);
+
+        if(this._backgroundSprite.texture !== drawn) this._backgroundSprite.texture = drawn;
+
+        if(stale && (stale !== this._backgroundDrawnTexture)) stale.destroy(true);
+    }
+
+    private static resamplePicture(picture: CanvasImageSource, pictureWidth: number, pictureHeight: number, width: number, height: number): HTMLCanvasElement
+    {
+        let source = picture;
+        let sourceWidth = pictureWidth;
+        let sourceHeight = pictureHeight;
+
+        const draw = (toWidth: number, toHeight: number): boolean =>
+        {
+            const canvas = document.createElement('canvas');
+
+            canvas.width = toWidth;
+            canvas.height = toHeight;
+
+            const context = canvas.getContext('2d');
+
+            if(!context) return false;
+
+            context.imageSmoothingQuality = 'high';
+            context.drawImage(source, 0, 0, sourceWidth, sourceHeight, 0, 0, toWidth, toHeight);
+
+            source = canvas;
+            sourceWidth = toWidth;
+            sourceHeight = toHeight;
+
+            return true;
+        };
+
+        // Halved for as long as that leaves it big enough: shrinking by more than half in
+        // one go skips pixels in some browsers, by exactly half it averages them in all.
+        while(((sourceWidth / 2) >= width) && ((sourceHeight / 2) >= height))
+        {
+            if(!draw(Math.ceil(sourceWidth / 2), Math.ceil(sourceHeight / 2))) return null;
+        }
+
+        if(((sourceWidth !== width) || (sourceHeight !== height)) && !draw(width, height)) return null;
+
+        return (source as HTMLCanvasElement);
     }
 
     private applyBackgroundFill(): void
@@ -1449,23 +1516,24 @@ export class RoomPreviewer
 
             display.addChildAt(this._backgroundSprite, 0);
         }
-        else if(texture && (this._backgroundSprite.texture !== texture))
-        {
-            this._backgroundSprite.texture = texture;
-        }
 
         if(texture)
         {
             // Cover: the room is drawn over every pixel of the canvas, never over a gap.
             // Magnified with the room, about the same centre, so the two keep moving
             // together; the picture is drawn from its own pixels, so it stays sharp where
-            // scaling the finished canvas in CSS turned it to grain.
+            // scaling the finished canvas in CSS turned it to grain. On whole pixels, or
+            // the picture resampled to this size would be resampled again on the way out.
             const scale = (Math.max((width / texture.width), (height / texture.height)) * (this._backgroundImageFollowsZoom ? this._previewCanvasScale : 1));
+            const drawnWidth = Math.max(width, Math.round(texture.width * scale));
+            const drawnHeight = Math.max(height, Math.round(texture.height * scale));
+
+            this.drawBackgroundPicture(texture, drawnWidth, drawnHeight);
 
             this._backgroundSprite.tint = 0xFFFFFF;
-            this._backgroundSprite.width = (texture.width * scale);
-            this._backgroundSprite.height = (texture.height * scale);
-            this._backgroundSprite.position.set(((width - this._backgroundSprite.width) * this._backgroundImageFocus.x), ((height - this._backgroundSprite.height) * this._backgroundImageFocus.y));
+            this._backgroundSprite.width = drawnWidth;
+            this._backgroundSprite.height = drawnHeight;
+            this._backgroundSprite.position.set(Math.round((width - drawnWidth) * this._backgroundImageFocus.x), Math.round((height - drawnHeight) * this._backgroundImageFocus.y));
 
             return;
         }
