@@ -1,6 +1,6 @@
 import { AvatarAction, RoomObjectCategory, RoomObjectVariable } from '@olympus/api';
 import { Point, Rectangle } from 'pixi.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { RoomPreviewer } from './RoomPreviewer';
 
 vi.mock('./GetRoomMessageHandler', () => ({
@@ -554,8 +554,9 @@ describe('RoomPreviewer catalog controls', () => {
         setUpCanvas(wider.previewer, wider.roomEngine, widerFill, { width: 1152, height: 480 });
         wider.previewer.getRoomCanvas(576, 348);
 
-        expect(widerFill).toMatchObject({ width: 1152 * 0.725, height: 348 });
-        expect(widerFill.position.set).toHaveBeenLastCalledWith((576 - 1152 * 0.725) / 2, 0);
+        // 835.2 wide by the arithmetic, and drawn on whole pixels.
+        expect(widerFill).toMatchObject({ width: 835, height: 348 });
+        expect(widerFill.position.set).toHaveBeenLastCalledWith(-129, 0);
 
         // A stage drawing the room at twice the size magnifies the picture with it, about
         // the same centre, from the asset's own pixels rather than from the finished canvas.
@@ -570,6 +571,72 @@ describe('RoomPreviewer catalog controls', () => {
 
         expect(zoomedFill).toMatchObject({ width: 1152, height: 696 });
         expect(zoomedFill.position.set).toHaveBeenLastCalledWith(-288, -174);
+    });
+
+    /**
+     * Shrunk by the GPU, the picture came out with its floor grout beaded wherever the
+     * stage is not an exact halving of it - the inventory. It is shrunk on a 2d canvas
+     * instead, to the size it is drawn at, and laid one pixel on one.
+     */
+    it('hands the GPU the background picture already at the size it is drawn at', () => {
+        const canvases: { width: number; height: number; drawImage: ReturnType<typeof vi.fn> }[] = [];
+        const createElement = vi.spyOn(document, 'createElement').mockImplementation(() => {
+            const drawImage = vi.fn();
+            const canvas = { width: 0, height: 0, drawImage, getContext: () => ({ drawImage }) };
+
+            canvases.push(canvas);
+
+            return canvas as never;
+        });
+
+        onTestFinished(() => createElement.mockRestore());
+
+        const image = {};
+        const picture = { width: 1152, height: 696, source: { resource: image } };
+        const sizeOf = (texture: object) => {
+            const { width, height } = texture as { width: number; height: number };
+
+            return [ width, height ];
+        };
+        const { previewer, roomEngine } = makePreviewer();
+        const fill = makeFill();
+
+        previewer.backgroundColor = null;
+        const display = setUpCanvas(previewer, roomEngine, fill, picture);
+        previewer.getRoomCanvas(338, 220);
+
+        // Room scale, the pet and bot stage: halved while that leaves enough, then down
+        // to the size on screen.
+        expect(canvases.map(({ width, height }) => [ width, height ])).toEqual([ [ 576, 348 ], [ 364, 220 ] ]);
+        expect(canvases[0].drawImage).toHaveBeenCalledWith(image, 0, 0, 1152, 696, 0, 0, 576, 348);
+        expect(canvases[1].drawImage).toHaveBeenCalledWith(canvases[0], 0, 0, 576, 348, 0, 0, 364, 220);
+        expect(sizeOf(fill.texture)).toEqual([ 364, 220 ]);
+        expect(fill).toMatchObject({ width: 364, height: 220 });
+        expect(fill.position.set).toHaveBeenLastCalledWith(-13, 0);
+
+        // Twice that, the furni stage: more than half the picture, so one step, and the
+        // texture of the size before is let go.
+        const released = vi.spyOn(fill.texture as { destroy(destroySource: boolean): void }, 'destroy').mockImplementation(() => undefined);
+
+        roomEngine.getRoomInstanceRenderingCanvas.mockReturnValue({ master: display } as never);
+        previewer.previewCanvasScale = 2;
+
+        expect(canvases).toHaveLength(3);
+        expect(canvases[2].drawImage).toHaveBeenCalledWith(image, 0, 0, 1152, 696, 0, 0, 728, 440);
+        expect(sizeOf(fill.texture)).toEqual([ 728, 440 ]);
+        expect(fill.position.set).toHaveBeenLastCalledWith(-195, -110);
+        expect(released).toHaveBeenCalledWith(true);
+
+        // At its own size there is nothing to shrink, and the picture is drawn as it is.
+        const exact = makePreviewer();
+        const exactFill = makeFill();
+
+        exact.previewer.backgroundColor = null;
+        setUpCanvas(exact.previewer, exact.roomEngine, exactFill, picture);
+        exact.previewer.getRoomCanvas(1152, 696);
+
+        expect(exactFill.texture).toBe(picture);
+        expect(canvases).toHaveLength(3);
     });
 
     it('keeps a fractional device-ratio scale instead of letting the room engine floor it to 1', () => {
