@@ -179,7 +179,27 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener
 
     public getLayerData(sprite: ISpriteDataContainer): IAnimationLayerData
     {
-        return this._structure.getBodyPartData(sprite.animation.id, this._frameCounter, sprite.id);
+        return this._structure.getBodyPartData(sprite.animation.id, this._frameCounter, sprite.id, this.getOverridingAction(sprite.animation.id));
+    }
+
+    private getOverridingAction(animationId: string): string
+    {
+        if(!this._sortedActions) return null;
+
+        const animation = this._structure.getAnimation(animationId);
+
+        if(!animation || !animation.hasOverriddenActions()) return null;
+
+        // read from the current action types, not from action.overridingAction:
+        // every append swaps in fresh action objects, and that field is only set when the actions changed
+        let overridingAction: string = null;
+
+        for(const overriddenActionName of animation.overriddenActionNames())
+        {
+            if(this._sortedActions.some(action => (action && (action.actionType === overriddenActionName)))) overridingAction = animation.overridingAction(overriddenActionName);
+        }
+
+        return overridingAction;
     }
 
     public updateAnimationByFrames(frameCount: number = 1): void

@@ -33,11 +33,19 @@ export class AnimationManager implements IAnimationManager
         return existing;
     }
 
-    public getLayerData(animation: string, frameCount: number, spriteId: string): IAnimationLayerData
+    public getLayerData(animation: string, frameCount: number, spriteId: string, actionName: string = null): IAnimationLayerData
     {
         const existing = this.getAnimation(animation);
 
         if(!existing) return null;
+
+        if(actionName)
+        {
+            // an override (mv, std, sit...) only replaces the sprites it names; the others keep their default frames
+            const overrideLayerData = existing.getLayerData(frameCount, spriteId, actionName);
+
+            if(overrideLayerData) return overrideLayerData;
+        }
 
         return existing.getLayerData(frameCount, spriteId);
     }

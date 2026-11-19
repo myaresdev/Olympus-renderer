@@ -5,5 +5,5 @@ export interface IAnimationManager
 {
     animations: Map<any, any>;
     getAnimation(name: string): IAnimation;
-    getLayerData(name: string, layerId: number, type: string): IAnimationLayerData;
+    getLayerData(name: string, layerId: number, type: string, actionName?: string): IAnimationLayerData;
 }
