@@ -57,3 +57,4 @@ Thumbs.db
 *.bin
 
 # AI assistant files stay local
+/docs/superpowers/
