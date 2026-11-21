@@ -29,6 +29,7 @@ import { CatalogProductMetadataComposer } from './messages/outgoing/catalog/meta
 import { CatalogRuntimeConfigurationEvent } from './messages/incoming/catalog/configuration';
 import { CatalogRuntimeConfigurationComposer } from './messages/outgoing/catalog/configuration';
 import { RareValuesEvent, RequestRareValuesComposer } from './messages';
+import { EmuStatsEvent, EmuStatsRequestComposer } from './messages';
 import { WheelBuySpinComposer, WheelDataEvent, WheelOpenComposer, WheelRecentWinsEvent, WheelResultEvent, WheelSpinComposer } from './messages';
 import { WheelAdminGetPrizesComposer, WheelAdminPrizesEvent, WheelAdminSavePrizesComposer } from './messages';
 import { ChestDataEvent, ChestDepositComposer, ChestDepositFurniComposer, ChestDepositInventoryItemComposer, ChestFurniChunkEvent, ChestFurniDeltaEvent, ChestOpenComposer, ChestOpenEvent, ChestStartDepositComposer, ChestWithdrawAllFurniComposer, ChestWithdrawComposer, ChestWithdrawFurniComposer, ChestLogEvent, ChestCloseComposer, ChestEnableWiredComposer, ChestSaveOptionsComposer, ChestSaveSettingsComposer, ChestSaveNotificationsComposer, ChestUpgradeCapacityComposer, ChestNotificationEvent, ChestUpgradeResultEvent, ChestRequestLogComposer, WiredChestRoomLogsComposer, WiredChestLockComposer, WiredChestTransactionDetailsComposer, WiredChestRoomLogsEvent, WiredChestLockStateEvent, WiredChestTransactionDetailsEvent, WiredTradeOpenEvent, WiredTradeItemsEvent, WiredTradeCancelledEvent, WiredTradeCompletedEvent, WiredTradeOfferItemsComposer, WiredTradeAcceptComposer, WiredTradeCancelComposer } from './messages';
@@ -511,6 +512,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.CUSTOM_BADGE_RESULT, CustomBadgeResultEvent);
         this._events.set(IncomingHeader.CUSTOM_BADGE_TEXTS, CustomBadgeTextsEvent);
         this._events.set(IncomingHeader.CREDITS_CHALLENGE, CreditsChallengeEvent);
+        this._events.set(IncomingHeader.EMU_STATS, EmuStatsEvent);
         this._events.set(IncomingHeader.ROOM_QUEUE_STATUS, RoomQueueStatusEvent);
         this._events.set(IncomingHeader.OFFICIAL_ROOMS, OfficialRoomsEvent);
         this._events.set(IncomingHeader.WIRED_ENVIRONMENT, WiredEnvironmentEvent);
@@ -1251,6 +1253,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.CUSTOM_BADGE_DELETE, CustomBadgeDeleteComposer);
         this._composers.set(OutgoingHeader.CUSTOM_BADGE_TEXTS_REQUEST, CustomBadgeTextsRequestComposer);
         this._composers.set(OutgoingHeader.CREDITS_RESPONSE, CreditsResponseComposer);
+        this._composers.set(OutgoingHeader.EMU_STATS_REQUEST, EmuStatsRequestComposer);
         this._composers.set(OutgoingHeader.HABBO_CLUB_EXTEND_CONFIRM, HabboClubExtendConfirmMessageComposer);
         this._composers.set(OutgoingHeader.GET_BADGE_INFO, GetBadgeInfoComposer);
         this._composers.set(OutgoingHeader.GET_BADGE_LEADERBOARD, GetBadgeLeaderboardComposer);

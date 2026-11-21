@@ -31,6 +31,7 @@ export * from './handshake';
 export * from './help';
 export * from './credits';
 export * from './custombadges';
+export * from './emustats';
 export * from './hotlooks';
 export * from './housekeeping';
 export * from './rarevalues';

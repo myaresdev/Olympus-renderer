@@ -600,6 +600,7 @@ export class IncomingHeader
     public static CUSTOM_BADGE_RESULT = 9451;
     public static CUSTOM_BADGE_TEXTS = 9452;
     public static CREDITS_CHALLENGE = 9460;
+    public static EMU_STATS = 9470;
     public static MESSENGER_CONVERSATIONS = 4900;
     public static MESSENGER_HISTORY = 4901;
     public static MESSENGER_MESSAGE_ACK = 4902;
