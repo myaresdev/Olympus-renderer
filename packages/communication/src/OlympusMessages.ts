@@ -38,7 +38,7 @@ import { SoundboardCatalogEvent, SoundboardCatalogReorderComposer, SoundboardCat
 import { PressKeybindComposer } from './messages';
 import { EarningsCenterEvent, EarningsClaimResultEvent, RequestEarningsCenterComposer, ClaimEarningsRewardComposer, ClaimAllEarningsRewardsComposer } from './messages';
 import { BuildersToolRoomStyleComposer, BuildersToolRoomWalkTileComposer, BuildersToolStyleComposer, BuildersToolWalkTileComposer, DeleteMentionComposer, FurniStyleEvent, MarkMentionsReadComposer, MentionReceivedEvent, MentionsListEvent, RequestMentionsComposer, RoomAmbientEvent, RoomSurfaceStyleEvent, SetRoomAmbientComposer, SetRoomSurfaceStyleComposer } from './messages';
-import { BattlePassEvent, ClaimBattlePassTierComposer, RequestBattlePassComposer } from './messages';
+import { BattlePassAdminEvent, BattlePassEvent, ClaimBattlePassTierComposer, RequestBattlePassAdminComposer, RequestBattlePassComposer, SaveBattlePassSeasonComposer, SaveBattlePassTasksComposer, SaveBattlePassTiersComposer } from './messages';
 import { GetGramCommentsComposer, GetGramFeedComposer, GetGramPhotosComposer, GetGramProfileComposer, GramCommentComposer, GramCommentsEvent, GramDeleteCommentComposer, GramFeedEvent, GramFollowComposer, GramLikeComposer, GramNewPostEvent, GramPhotosEvent, GramPostUpdateEvent, GramProfileEvent, GramPublishPhotoComposer, GramPublishTextComposer } from './messages';
 import { SaveVoiceMessageComposer, SendChatGifComposer } from './messages';
 export class OlympusMessages implements IMessageConfiguration
@@ -651,6 +651,7 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.EARNINGS_CENTER, EarningsCenterEvent);
         this._events.set(IncomingHeader.EARNINGS_CLAIM_RESULT, EarningsClaimResultEvent);
         this._events.set(IncomingHeader.BATTLE_PASS, BattlePassEvent);
+        this._events.set(IncomingHeader.BATTLE_PASS_ADMIN, BattlePassAdminEvent);
         this._events.set(IncomingHeader.GRAM_FEED, GramFeedEvent);
         this._events.set(IncomingHeader.GRAM_POST_UPDATE, GramPostUpdateEvent);
         this._events.set(IncomingHeader.GRAM_COMMENTS, GramCommentsEvent);
@@ -1599,6 +1600,10 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.EARNINGS_CLAIM_ALL, ClaimAllEarningsRewardsComposer);
         this._composers.set(OutgoingHeader.BATTLE_PASS_REQUEST, RequestBattlePassComposer);
         this._composers.set(OutgoingHeader.BATTLE_PASS_CLAIM, ClaimBattlePassTierComposer);
+        this._composers.set(OutgoingHeader.BATTLE_PASS_ADMIN_REQUEST, RequestBattlePassAdminComposer);
+        this._composers.set(OutgoingHeader.BATTLE_PASS_SAVE_SEASON, SaveBattlePassSeasonComposer);
+        this._composers.set(OutgoingHeader.BATTLE_PASS_SAVE_TIERS, SaveBattlePassTiersComposer);
+        this._composers.set(OutgoingHeader.BATTLE_PASS_SAVE_TASKS, SaveBattlePassTasksComposer);
         this._composers.set(OutgoingHeader.GET_GRAM_FEED, GetGramFeedComposer);
         this._composers.set(OutgoingHeader.GRAM_LIKE, GramLikeComposer);
         this._composers.set(OutgoingHeader.GET_GRAM_COMMENTS, GetGramCommentsComposer);

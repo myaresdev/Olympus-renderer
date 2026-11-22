@@ -671,6 +671,10 @@ export class OutgoingHeader
     public static EARNINGS_CLAIM_ALL = 9310;
     public static BATTLE_PASS_REQUEST = 4820;
     public static BATTLE_PASS_CLAIM = 4821;
+    public static BATTLE_PASS_ADMIN_REQUEST = 4823;
+    public static BATTLE_PASS_SAVE_SEASON = 4824;
+    public static BATTLE_PASS_SAVE_TIERS = 4825;
+    public static BATTLE_PASS_SAVE_TASKS = 4826;
     public static SEND_CHAT_GIF = 4090;
     public static SAVE_VOICE_MESSAGE = 4091;
     public static PRESS_KEYBIND = 9311;

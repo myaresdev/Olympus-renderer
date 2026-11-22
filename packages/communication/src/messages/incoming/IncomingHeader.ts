@@ -599,6 +599,7 @@ export class IncomingHeader
     public static EARNINGS_CENTER = 9407;
     public static EARNINGS_CLAIM_RESULT = 9408;
     public static BATTLE_PASS = 4822;
+    public static BATTLE_PASS_ADMIN = 4827;
     public static TRAX_EDITOR_SONGS = 9430;
     public static TRAX_EDITOR_ERROR = 9431;
     public static SOUNDBOARD_PLAY_DENIED = 9440;

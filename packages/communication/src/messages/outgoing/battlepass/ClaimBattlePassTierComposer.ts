@@ -1,12 +1,12 @@
 import { IMessageComposer } from '@olympus/api';
 
-export class ClaimBattlePassTierComposer implements IMessageComposer<ConstructorParameters<typeof ClaimBattlePassTierComposer>>
+export class ClaimBattlePassTierComposer implements IMessageComposer<number[]>
 {
-    private _data: ConstructorParameters<typeof ClaimBattlePassTierComposer>;
+    private _data: number[];
 
-    constructor(level: number)
+    constructor(level: number, premium: boolean = false)
     {
-        this._data = [level];
+        this._data = [ level, premium ? 1 : 0 ];
     }
 
     public dispose(): void
