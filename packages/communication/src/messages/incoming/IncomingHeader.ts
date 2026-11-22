@@ -62,6 +62,10 @@ export class IncomingHeader
     public static GAME_CENTER_DIRECTORY_STATUS = 2246;
     public static GAME_CENTER_STARTING_GAME_FAILED = 2142;
     public static GAME_CENTER_JOINING_FAILED = 1730;
+    public static GAME_CENTER_GAME_NOT_FOUND = 444;
+    public static GAME_CENTER_GAME_CANCELLED = 3493;
+    public static GAME_CENTER_USER_BLOCKED = 3508;
+    public static SNOWWAR_GAME_TOKENS = 3419;
     public static GAMESTATUSMESSAGE = 3805;
     public static GAMEACHIEVEMENTS = 1689;
     public static GAMEINVITE = 904;
@@ -530,6 +534,10 @@ export class IncomingHeader
     public static WEEKLY_COMPETITIVE_FRIENDS_LEADERBOARD = 3560;
     public static WEEKLY_GAME2_FRIENDS_LEADERBOARD = 2270;
     public static WEEKLY_GAME2_LEADERBOARD = 2196;
+    public static GAME2_FRIENDS_LEADERBOARD = 47;
+    public static GAME2_TOTAL_LEADERBOARD = 2594;
+    public static GAME2_TOTAL_GROUP_LEADERBOARD = 1769;
+    public static GAME2_WEEKLY_GROUP_LEADERBOARD = 2956;
     public static RENTABLE_FURNI_RENT_OR_BUYOUT_OFFER = 35;
     public static HANDSHAKE_IDENTITY_ACCOUNT = 3523;
 	

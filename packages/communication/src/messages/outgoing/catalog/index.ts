@@ -30,6 +30,8 @@ export * from './GetGiftWrappingConfigurationComposer';
 export * from './GetHabboBasicMembershipExtendOfferComposer';
 export * from './GetHabboClubExtendOfferMessageComposer';
 export * from './HabboClubExtendConfirmMessageComposer';
+export * from './GetSnowWarGameTokensOfferComposer';
+export * from './PurchaseSnowWarGameTokensOfferComposer';
 export * from './GetIsOfferGiftableComposer';
 export * from './GetLimitedOfferAppearingNextComposer';
 export * from './GetNextTargetedOfferComposer';
