@@ -33,6 +33,7 @@ export * from './TargetedOfferEvent';
 export * from './TargetedOfferNotFoundEvent';
 export * from './VoucherRedeemErrorMessageEvent';
 export * from './VoucherRedeemOkMessageEvent';
+export * from './SnowWarGameTokensMessageEvent';
 export * from './studio';
 export * from './metadata';
 export * from './configuration';

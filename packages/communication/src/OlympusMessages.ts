@@ -4,6 +4,7 @@ import { UserSettingsPrivacyComposer } from './messages/outgoing/user/settings/U
 import { RequestOfflineMessagesComposer } from './messages/outgoing/friendlist/RequestOfflineMessagesComposer';
 import { HotelViewLandingEvent, HotelViewLandingRequestComposer, HotelViewLandingSaveComposer, HotelViewLandingSaveSceneComposer, HotelViewLandingVoteComposer, HotelViewLandingResetVotesComposer } from './messages';
 import { RoomUnitHabbiconEvent, UseHabbiconComposer } from './messages';
+import { Game2FriendsLeaderboardEvent, Game2GameCancelledMessageEvent, Game2GameNotFoundMessageEvent, Game2GetTotalGroupLeaderboardComposer, Game2GetWeeklyGroupLeaderboardComposer, Game2TotalGroupLeaderboardEvent, Game2TotalLeaderboardEvent, Game2UserBlockedMessageEvent, Game2WeeklyGroupLeaderboardEvent, GetSnowWarGameTokensOfferComposer, PurchaseSnowWarGameTokensOfferComposer, SnowWarGameTokensMessageEvent } from './messages';
 import { AddCustomFilterWordMessageComposer, CancelAllMarketplaceOffersMessageComposer, ClearOwnMarketplaceHistoryMessageComposer, CustomFilterResultEvent, GetCustomFilterMessageComposer, MakeMultipleOffersMessageComposer, MarketplaceCancelAllOffersResultEvent, MarketplaceClearOwnHistoryResultEvent, ModifyCustomFilterResultEvent, RemoveCustomFilterWordMessageComposer, WiredMenuSettingsComposer } from './messages';
 import { ClearMessengerConversationComposer, DeleteMessengerMessageComposer, MarkMessengerReadComposer, MessengerConversationsEvent, MessengerMessageDeletedEvent, MessengerHistoryEvent, MessengerMessageAckEvent, MessengerMessageFailedEvent, MessengerMessageEvent, MessengerReadCursorEvent, RequestMessengerConversationsComposer, RequestMessengerHistoryComposer, SendMessengerMessageComposer } from './messages';
 import { GetTraxEditorSongsComposer, TraxEditorBuySongComposer, TraxEditorDeleteSongComposer, TraxEditorErrorEvent, TraxEditorSaveSongComposer, TraxEditorSongsEvent } from './messages';
@@ -225,6 +226,10 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.GAME_CENTER_DIRECTORY_STATUS, Game2GameDirectoryStatusMessageEvent);
         this._events.set(IncomingHeader.GAME_CENTER_STARTING_GAME_FAILED, Game2StartingGameFailedMessageEvent);
         this._events.set(IncomingHeader.GAME_CENTER_JOINING_FAILED, Game2JoiningGameFailedMessageEvent);
+        this._events.set(IncomingHeader.GAME_CENTER_GAME_NOT_FOUND, Game2GameNotFoundMessageEvent);
+        this._events.set(IncomingHeader.GAME_CENTER_GAME_CANCELLED, Game2GameCancelledMessageEvent);
+        this._events.set(IncomingHeader.GAME_CENTER_USER_BLOCKED, Game2UserBlockedMessageEvent);
+        this._events.set(IncomingHeader.SNOWWAR_GAME_TOKENS, SnowWarGameTokensMessageEvent);
         this._events.set(IncomingHeader.SNOWWAR_QUEUE_POSITION, SnowWarQueuePositionEvent);
         this._events.set(IncomingHeader.SNOWWAR_START_LOBBY_COUNTER, SnowWarStartLobbyCounterEvent);
         this._events.set(IncomingHeader.SNOWWAR_GAME_ENDED, SnowWarGameEndedEvent);
@@ -255,6 +260,10 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.WEEKLY_COMPETITIVE_FRIENDS_LEADERBOARD, WeeklyCompetitiveFriendsLeaderboardEvent);
         this._events.set(IncomingHeader.WEEKLY_GAME2_FRIENDS_LEADERBOARD, Game2WeeklyFriendsLeaderboardEvent);
         this._events.set(IncomingHeader.WEEKLY_GAME2_LEADERBOARD, Game2WeeklyLeaderboardEvent);
+        this._events.set(IncomingHeader.GAME2_FRIENDS_LEADERBOARD, Game2FriendsLeaderboardEvent);
+        this._events.set(IncomingHeader.GAME2_TOTAL_LEADERBOARD, Game2TotalLeaderboardEvent);
+        this._events.set(IncomingHeader.GAME2_TOTAL_GROUP_LEADERBOARD, Game2TotalGroupLeaderboardEvent);
+        this._events.set(IncomingHeader.GAME2_WEEKLY_GROUP_LEADERBOARD, Game2WeeklyGroupLeaderboardEvent);
 
         // GROUP
         this._events.set(IncomingHeader.GROUP_INFO, GroupInformationEvent);
@@ -937,6 +946,10 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.GAME2PLAYAGAINMESSAGE, Game2PlayAgainMessageComposer);
         this._composers.set(OutgoingHeader.GAME2REQUESTFULLSTATUSUPDATEMESSAGE, Game2RequestFullStatusUpdateMessageComposer);
         this._composers.set(OutgoingHeader.GAME2GETWEEKLYFRIENDSLEADERBOARD, Game2GetWeeklyFriendsLeaderboardComposer);
+        this._composers.set(OutgoingHeader.GAME2GETTOTALGROUPLEADERBOARD, Game2GetTotalGroupLeaderboardComposer);
+        this._composers.set(OutgoingHeader.GAME2GETWEEKLYGROUPLEADERBOARD, Game2GetWeeklyGroupLeaderboardComposer);
+        this._composers.set(OutgoingHeader.GET_SNOWWAR_GAME_TOKENS_OFFER, GetSnowWarGameTokensOfferComposer);
+        this._composers.set(OutgoingHeader.PURCHASE_SNOWWAR_GAME_TOKENS_OFFER, PurchaseSnowWarGameTokensOfferComposer);
         this._composers.set(OutgoingHeader.GAME2GETWEEKLYLEADERBOARD, Game2GetWeeklyLeaderboardComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_LOAD_STAGE_READY, SnowWarLoadStageReadyComposer);
         this._composers.set(OutgoingHeader.SNOWWAR_EXIT_GAME, SnowWarExitGameComposer);
