@@ -1,3 +1,6 @@
+export * from './BadgeAdminRequestComposer';
+export * from './BadgeAdminSetRarityComposer';
+export * from './BadgeAdminUploadComposer';
 export * from './GetBadgePointLimitsComposer';
 export * from './GetBadgeInfoComposer';
 export * from './GetBadgeLeaderboardComposer';
