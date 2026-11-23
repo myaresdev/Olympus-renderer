@@ -139,6 +139,9 @@ export class OutgoingHeader
     public static HABBO_CLUB_EXTEND_CONFIRM = 352;
     public static GET_BADGE_INFO = 2895;
     public static GET_BADGE_LEADERBOARD = 9370;
+    public static BADGE_ADMIN_REQUEST = 9380;
+    public static BADGE_ADMIN_SET_RARITY = 9381;
+    public static BADGE_ADMIN_UPLOAD = 9382;
     public static CHEST_DEPOSIT = 9313;
     public static CHEST_WITHDRAW = 9314;
     public static CHEST_SAVE_SETTINGS = 9315;

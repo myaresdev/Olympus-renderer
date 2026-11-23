@@ -114,6 +114,8 @@ export class IncomingHeader
     public static WIRED_ENVIRONMENT = 347;
     public static BADGE_INFO = 3228;
     public static BADGE_LEADERBOARD = 9370;
+    public static BADGE_ADMIN_PAGE = 9380;
+    public static BADGE_ADMIN_RESULT = 9381;
     public static CHEST_DATA = 9312;
     public static CHEST_LOG = 9319;
     public static CHEST_FURNI_CHUNK = 9322;

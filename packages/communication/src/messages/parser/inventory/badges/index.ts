@@ -1,3 +1,5 @@
+export * from './BadgeAdminPageParser';
+export * from './BadgeAdminResultParser';
 export * from './BadgeAndPointLimit';
 export * from './BadgePointLimitsParser';
 export * from './BadgeInfoParser';
