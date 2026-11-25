@@ -180,6 +180,58 @@ describe('RoomSpriteCanvas', () =>
         expect(events).toEqual([ 'mouseover', 'mouseout' ]);
     });
 
+    it('updates a visualization outside the animation tick only when the object is new or its model changed', () =>
+    {
+        const update = vi.fn();
+        const visualization = {
+            instanceId: 1,
+            updateSpriteCounter: 1,
+            sprites: [createSprite('', 0)],
+            update
+        } as unknown as IRoomObjectSpriteVisualization;
+        const model = { updateCounter: 4, getValue: () => Number.NaN };
+        const object = {
+            instanceId: 1,
+            updateCounter: 1,
+            visualization,
+            model,
+            getLocation: () => new TestVector3d(0, 0, 0)
+        } as unknown as IRoomObject;
+        const canvas = Object.create(RoomSpriteCanvas.prototype) as RoomSpriteCanvas & Record<string, unknown>;
+
+        Object.assign(canvas, {
+            _objectCache: new RoomObjectCache(''),
+            _geometry: {
+                updateId: 1,
+                getScreenPosition: () => new TestVector3d(0, 0, 0)
+            },
+            _width: 100,
+            _height: 100,
+            _screenOffsetX: 0,
+            _screenOffsetY: 0,
+            _noSpriteVisibilityChecking: true,
+            _sortableSprites: []
+        });
+
+        const render = (updateVisuals: boolean) => (canvas as any).renderObject(object, '1', 0, false, updateVisuals, 0);
+
+        render(false);
+        expect(update).toHaveBeenCalledTimes(1);
+
+        render(false);
+        expect(update).toHaveBeenCalledTimes(1);
+
+        model.updateCounter = 5;
+        render(false);
+        expect(update).toHaveBeenCalledTimes(2);
+
+        render(false);
+        expect(update).toHaveBeenCalledTimes(2);
+
+        render(true);
+        expect(update).toHaveBeenCalledTimes(3);
+    });
+
     it.each([
         [1, 1],
         [2, 1],

@@ -94,6 +94,10 @@ export class RoomObjectVariable
     public static FURNITURE_CUSTOM_OFFSET_X: string = 'furniture_custom_offset_x';
     public static FURNITURE_CUSTOM_OFFSET_Y: string = 'furniture_custom_offset_y';
     public static FURNITURE_CUSTOM_TINT: string = 'furniture_custom_tint';
+    /* Seat offsets the asset declares per direction (logic.model.seatOffsets). */
+    public static FURNITURE_SEAT_OFFSETS: string = 'furniture_seat_offsets';
+    /* Direction the server last sent, in degrees: the rotation bounce gives it to the object a few frames later. */
+    public static FURNITURE_SEAT_DIRECTION: string = 'furniture_seat_direction';
     /* Percent of a tile, copied from the seat or bed the avatar is on. */
     public static FIGURE_CUSTOM_OFFSET_X: string = 'figure_custom_offset_x';
     public static FIGURE_CUSTOM_OFFSET_Y: string = 'figure_custom_offset_y';

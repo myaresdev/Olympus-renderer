@@ -3,6 +3,7 @@ import { GetConfiguration } from '@olympus/configuration';
 import { RoomObjectMouseEvent, RoomObjectRoomAdEvent, RoomObjectStateChangedEvent, RoomObjectWidgetRequestEvent, RoomSpriteMouseEvent } from '@olympus/events';
 import { Vector3d } from '@olympus/utils';
 import { ObjectDataUpdateMessage, ObjectHeightUpdateMessage, ObjectItemDataUpdateMessage, ObjectMoveUpdateMessage, ObjectSelectedMessage, RoomObjectUpdateMessage } from '../../../messages';
+import { readSeatOffsets } from '../../../utils/SeatOffsetPolicy';
 import { MovingObjectLogic } from '../MovingObjectLogic';
 
 export class FurnitureLogic extends MovingObjectLogic
@@ -109,6 +110,10 @@ export class FurnitureLogic extends MovingObjectLogic
 
                     this._directions.sort((a, b) => (a - b));
                 }
+
+                const seatOffsets = readSeatOffsets(asset.logic.model.seatOffsets);
+
+                if(seatOffsets) model.setValue(RoomObjectVariable.FURNITURE_SEAT_OFFSETS, seatOffsets);
             }
 
             if(asset.logic.customVars)

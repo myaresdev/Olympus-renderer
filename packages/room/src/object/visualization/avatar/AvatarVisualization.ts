@@ -202,11 +202,7 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     {
         if(!this.object || !geometry || !this._data) return;
 
-        if(time < (this._lastUpdate + AvatarVisualization.UPDATE_TIME_INCREASER)) return;
-
-        this._lastUpdate += AvatarVisualization.UPDATE_TIME_INCREASER;
-
-        if((this._lastUpdate + AvatarVisualization.UPDATE_TIME_INCREASER) < time) this._lastUpdate = (time - AvatarVisualization.UPDATE_TIME_INCREASER);
+        if(!this.takeUpdateSlot(time)) return;
 
         const model = this.object.model;
         const scale = geometry.scale;
@@ -622,6 +618,32 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         this.updateObjectCounter = this.object.updateCounter;
 
         return update;
+    }
+
+    /*
+     * The avatar redraws at most every UPDATE_TIME_INCREASER ms, except when its model changed: an
+     * effect that replaces a furni (a car started) must be drawn in the frame the furni goes away.
+     */
+    protected takeUpdateSlot(time: number): boolean
+    {
+        const model = this.object && this.object.model;
+
+        if(model && (model.updateCounter !== this.updateModelCounter))
+        {
+            if(this._lastUpdate < (time - AvatarVisualization.UPDATE_TIME_INCREASER)) this._lastUpdate = (time - AvatarVisualization.UPDATE_TIME_INCREASER);
+
+            this._lastUpdate += AvatarVisualization.UPDATE_TIME_INCREASER;
+
+            return true;
+        }
+
+        if(time < (this._lastUpdate + AvatarVisualization.UPDATE_TIME_INCREASER)) return false;
+
+        this._lastUpdate += AvatarVisualization.UPDATE_TIME_INCREASER;
+
+        if((this._lastUpdate + AvatarVisualization.UPDATE_TIME_INCREASER) < time) this._lastUpdate = (time - AvatarVisualization.UPDATE_TIME_INCREASER);
+
+        return true;
     }
 
     protected updateModel(model: IRoomObjectModel, scale: number): boolean

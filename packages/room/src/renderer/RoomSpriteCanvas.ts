@@ -546,7 +546,11 @@ export class RoomSpriteCanvas implements IRoomRenderingCanvas
             return 0;
         }
 
-        if(updateVisuals) visualization.update(this._geometry, time, (!sortableCache.isEmpty || update), (this._skipObjectUpdate && this._runningSlow));
+        // A new object, or one whose model changed (an effect, a posture), is drawn in this frame and not
+        // at the next animation tick: a furni swapped for an avatar effect must not leave a frame with neither.
+        const modelChanged = cache.modelChanged(object.model ? object.model.updateCounter : -1);
+
+        if(updateVisuals || modelChanged) visualization.update(this._geometry, time, (!sortableCache.isEmpty || update), (this._skipObjectUpdate && this._runningSlow));
 
         if(locationCache.locationChanged) update = true;
 
