@@ -10,5 +10,6 @@ export * from './RoomInstanceData';
 export * from './RoomObjectBadgeImageAssetListener';
 export * from './RoomRotatingEffect';
 export * from './RoomShakingEffect';
+export * from './SeatOffsetPolicy';
 export * from './SelectedRoomObjectData';
 export * from './TileObjectMap';

@@ -6,6 +6,7 @@ export class RoomObjectCacheItem
     private _objectId: number;
     private _location: RoomObjectLocationCacheItem;
     private _sprites: RoomObjectSortableSpriteCacheItem;
+    private _modelUpdateCounter: number = -1;
 
     constructor(accurateZ: string)
     {
@@ -38,6 +39,16 @@ export class RoomObjectCacheItem
     public set objectId(objectId: number)
     {
         this._objectId = objectId;
+    }
+
+    /* True the first time, and whenever the object's model changed since the last call. */
+    public modelChanged(counter: number): boolean
+    {
+        if(counter === this._modelUpdateCounter) return false;
+
+        this._modelUpdateCounter = counter;
+
+        return true;
     }
 
     public get location(): RoomObjectLocationCacheItem

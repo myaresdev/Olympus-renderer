@@ -16,7 +16,7 @@ import { RoomVariableEnum } from './RoomVariableEnum';
 import { ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarGuideStatusUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, ObjectDataUpdateMessage, ObjectGroupBadgeUpdateMessage, ObjectHeightUpdateMessage, ObjectItemDataUpdateMessage, ObjectModelDataUpdateMessage, ObjectMoveUpdateMessage, ObjectRoomColorUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, ObjectStateUpdateMessage, RoomObjectUpdateMessage } from './messages';
 import { RoomLogic, RoomMapData } from './object';
 import { RoomRenderer } from './renderer';
-import { RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener } from './utils';
+import { addSeatOffsets, assetSeatOffset, hasSeatOffsets, isInsideFootprint, ISeatOffset, RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener, SeatOffsetsByDirection } from './utils';
 
 export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineServices, IRoomManagerListener, IRoomContentListener, IUpdateReceiver
 {
@@ -1825,8 +1825,14 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             }
         }
 
+        // whoever stood on a furni with declared seat offsets goes back to the centre of the tile now, not at its next status
+        const removed = this.getRoomObject(roomId, objectId, RoomObjectCategory.FLOOR);
+        const hadSeatOffsets = !!(removed && removed.model && hasSeatOffsets(removed.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS)));
+
         this.removeRoomObject(roomId, objectId, RoomObjectCategory.FLOOR);
         this.setMouseDefault(roomId, RoomObjectCategory.FLOOR, objectId);
+
+        if(hadSeatOffsets) this.syncSeatOffsets(roomId);
 
         if(refreshTileMap) this.refreshTileObjectMap(roomId, 'RoomEngine.disposeObjectFurniture()');
     }
@@ -1951,6 +1957,11 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             object.model.setValue(RoomObjectVariable.FURNITURE_IS_WALK_HEIGHT_HELPER, 1);
         }
 
+        if(object.model && direction) object.model.setValue(RoomObjectVariable.FURNITURE_SEAT_DIRECTION, direction.x);
+
+        /* A furni that declares seat offsets was moved or turned: whoever sits on it follows. */
+        if(object.model && (location || direction) && hasSeatOffsets(object.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS))) this.syncSeatOffsets(roomId);
+
         return true;
     }
 
@@ -2030,8 +2041,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         model.setValue(RoomObjectVariable.FURNITURE_CUSTOM_TINT, resolved.tint);
     }
 
-    /* A seat or bed drawn off-centre by the Builders Tool takes whoever sits on it along. */
-    private seatOffsetAt(roomId: number, x: number, y: number): { x: number, y: number }
+    /* A seat or bed drawn off-centre by the Builders Tool takes whoever sits on it along; an asset can also declare where its sitters go (logic.model.seatOffsets). */
+    private seatOffsetAt(roomId: number, x: number, y: number): ISeatOffset
     {
         let best: IRoomObject = null;
 
@@ -2041,7 +2052,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
             if(!model) continue;
 
-            if(!(model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_X) || model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_Y))) continue;
+            const declared = hasSeatOffsets(model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS));
+
+            if(!declared && !(model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_X) || model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_Y))) continue;
 
             if(!this.isSeat(object)) continue;
 
@@ -2050,17 +2063,29 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
             const sizeX = Math.max(1, (model.getValue<number>(RoomObjectVariable.FURNITURE_SIZE_X) || furniData?.tileSizeX || 1));
             const sizeY = Math.max(1, (model.getValue<number>(RoomObjectVariable.FURNITURE_SIZE_Y) || furniData?.tileSizeY || 1));
 
-            if((x < location.x) || (x >= (location.x + sizeX)) || (y < location.y) || (y >= (location.y + sizeY))) continue;
+            if(!isInsideFootprint(x, y, location.x, location.y, sizeX, sizeY, this.seatDirection(object))) continue;
 
             if(!best || (location.z > best.getLocation().z)) best = object;
         }
 
         if(!best) return { x: 0, y: 0 };
 
-        return {
+        const custom = {
             x: (best.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_X) || 0),
             y: (best.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_Y) || 0)
         };
+
+        return addSeatOffsets(custom, assetSeatOffset(best.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS), this.seatDirection(best)));
+    }
+
+    /* Degrees the furni faces for its seats: the server's last word, which the object reaches only after the rotation bounce. */
+    private seatDirection(object: IRoomObject): number
+    {
+        const sent = object.model.getValue<number>(RoomObjectVariable.FURNITURE_SEAT_DIRECTION);
+
+        if(Number.isFinite(sent)) return sent;
+
+        return (object.getDirection()?.x || 0);
     }
 
     /* Arcturus never sends allowSit/allowLay in the floor packet, so the furnidata is the fallback. */
@@ -2154,6 +2179,14 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!object) return;
 
         object.processUpdateMessage(new ObjectMoveUpdateMessage(location, targetLocation, direction, !!targetLocation, duration, elapsed, anchorObject, anchorOffset));
+
+        /* A wired movement can turn the furni too: its seats follow, as after a floor update. */
+        if(object.model && direction && (direction.x !== this.seatDirection(object)))
+        {
+            object.model.setValue(RoomObjectVariable.FURNITURE_SEAT_DIRECTION, direction.x);
+
+            this.syncSeatOffsets(roomId);
+        }
     }
 
     public updateRoomObjectWallLocation(roomId: number, objectId: number, location: IVector3D): boolean
@@ -2207,6 +2240,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         //object.model.setValue(RoomObjectVariable.FIGURE_HIGHLIGHT_ENABLE, 1);
 
         object.processUpdateMessage(new ObjectAvatarUpdateMessage(this.fixedUserLocation(roomId, location), null, direction, headDirection, false, 0));
+
+        /* Whoever enters the room already seated takes the seat offset without waiting for a status update. */
+        this.syncSeatOffset(roomId, object);
 
         if(figure) object.processUpdateMessage(new ObjectAvatarFigureUpdateMessage(figure));
 
@@ -2442,6 +2478,9 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
                 object.processUpdateMessage(new ObjectDataUpdateMessage(object.getState(0), data));
             }
+
+            /* The asset arrived after the avatars: seat offsets it declares apply from now. */
+            if((category === RoomObjectCategory.FLOOR) && hasSeatOffsets(object.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS))) this.syncSeatOffsets(id);
 
             GetEventDispatcher().dispatchEvent(new RoomEngineObjectEvent(RoomEngineObjectEvent.CONTENT_UPDATED, id, objectId, category));
         }
