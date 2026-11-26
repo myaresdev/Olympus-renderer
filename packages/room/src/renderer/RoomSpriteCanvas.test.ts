@@ -257,7 +257,7 @@ describe('RoomSpriteCanvas', () =>
         expect(filter.resolution).toBe(2);
         expect(displayFilter.resolution).toBe(2);
 
-        canvas._scale = 1;
+        Object.assign(canvas, { _scale: 1 });
 
         (canvas as any).syncMasterFilterResolution();
 

@@ -630,9 +630,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
 
         if(model && (model.updateCounter !== this.updateModelCounter))
         {
-            if(this._lastUpdate < (time - AvatarVisualization.UPDATE_TIME_INCREASER)) this._lastUpdate = (time - AvatarVisualization.UPDATE_TIME_INCREASER);
-
-            this._lastUpdate += AvatarVisualization.UPDATE_TIME_INCREASER;
+            // The window restarts at this redraw. Moving the slot one step ahead instead let model changes in
+            // consecutive frames push it past the clock, and the avatar stood still until the clock caught up.
+            this._lastUpdate = time;
 
             return true;
         }

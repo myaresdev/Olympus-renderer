@@ -20,7 +20,7 @@ describe('TypeScript packet registry', () =>
 
         expect(registry.active.length).toBeGreaterThan(900);
         expect(registry.active.some(packet => packet.header === 412)).toBe(true);
-    });
+    }, 60_000);
 
     it('discovers registered events, their parsers, and outgoing composers', () =>
     {

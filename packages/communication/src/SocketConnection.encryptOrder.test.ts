@@ -53,7 +53,8 @@ const setup = (state: string) =>
     return { internals, sent };
 };
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 120));
+// The fake encryptions add up to 90 ms and run one after the other: a margin tighter than this lost to a coarse timer.
+const settle = () => new Promise(resolve => setTimeout(resolve, 400));
 
 describe('SocketConnection encrypted send order', () =>
 {

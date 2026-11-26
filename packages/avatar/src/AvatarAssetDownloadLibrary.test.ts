@@ -33,7 +33,7 @@ describe('figures waiting for a failed library', () =>
     {
         const manager = new AvatarAssetDownloadManager(null, null);
 
-        vi.spyOn(manager, 'getAvatarFigurePendingLibraries').mockReturnValue([ library ]);
+        vi.spyOn(manager as unknown as { getAvatarFigurePendingLibraries: () => AvatarAssetDownloadLibrary[] }, 'getAvatarFigurePendingLibraries').mockReturnValue([ library ]);
 
         const internals = manager as unknown as { _incompleteFigures: Map<string, unknown>; _figureListeners: Map<string, unknown[]> };
 
