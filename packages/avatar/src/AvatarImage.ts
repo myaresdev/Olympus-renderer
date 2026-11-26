@@ -6,6 +6,7 @@ import { AvatarImageBodyPartContainer } from './AvatarImageBodyPartContainer';
 import { AvatarStructure } from './AvatarStructure';
 import { EffectAssetDownloadManager } from './EffectAssetDownloadManager';
 import { ActiveActionData } from './actions';
+import { Animation } from './animation';
 import { AssetAliasCollection } from './alias';
 import { AvatarImageCache } from './cache';
 import { AvatarCanvas } from './structure';
@@ -190,8 +191,13 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener
 
         if(!animation || !animation.hasOverriddenActions()) return null;
 
-        // read from the current action types, not from action.overridingAction:
-        // every append swaps in fresh action objects, and that field is only set when the actions changed
+        return this.resolveOverridingAction(animation);
+    }
+
+    // read from the current action types, not from action.overridingAction:
+    // every append swaps in fresh action objects, and that field is only set when the actions changed
+    private resolveOverridingAction(animation: Animation): string
+    {
         let overridingAction: string = null;
 
         for(const overriddenActionName of animation.overriddenActionNames())
@@ -763,9 +769,6 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener
         if(!this._sortedActions) return;
 
         const currentTime = GetTickerTime();
-        const actionTypes: string[] = [];
-
-        for(const action of this._sortedActions) actionTypes.push(action.actionType);
 
         for(const action of this._sortedActions)
         {
@@ -775,15 +778,9 @@ export class AvatarImage implements IAvatarImage, IAvatarEffectListener
 
                 if(animation && animation.hasOverriddenActions())
                 {
-                    const overriddenActionNames = animation.overriddenActionNames();
+                    const overridingAction = this.resolveOverridingAction(animation);
 
-                    if(overriddenActionNames)
-                    {
-                        for(const overriddenActionName of overriddenActionNames)
-                        {
-                            if(actionTypes.includes(overriddenActionName)) action.overridingAction = animation.overridingAction(overriddenActionName);
-                        }
-                    }
+                    if(overridingAction) action.overridingAction = overridingAction;
                 }
 
                 if(animation && animation.resetOnToggle) this._animationHasResetOnToggle = true;

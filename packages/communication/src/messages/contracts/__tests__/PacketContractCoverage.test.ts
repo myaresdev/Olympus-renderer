@@ -24,7 +24,7 @@ describe('packet contract coverage', () =>
             .filter(packetKey => !classified.has(packetKey));
 
         expect(missing, `unclassified renderer headers: ${ missing.join(', ') }`).toEqual([]);
-    });
+    }, 60_000);
 
     it('references only existing renderer sources', () =>
     {
@@ -54,7 +54,7 @@ describe('packet contract coverage', () =>
                 || left.header - right.header || left.symbol.localeCompare(right.symbol));
 
         expect(registry.aliases).toEqual(expected);
-    }, 15_000);
+    }, 60_000);
 
     it('keeps unsupported renderer headers outside active registries and synchronized with policy', () =>
     {

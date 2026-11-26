@@ -1,5 +1,9 @@
 import { IMessageComposer } from '@olympus/api';
 
+/**
+ * The name is the client's; on Arcturus this header (3171) is answered with the account status
+ * (`Game2AccountGameStatusMessageEvent`: the games left), not with the status of the game.
+ */
 export class GetGameStatusMessageComposer implements IMessageComposer<ConstructorParameters<typeof GetGameStatusMessageComposer>>
 {
     private _data: ConstructorParameters<typeof GetGameStatusMessageComposer>;

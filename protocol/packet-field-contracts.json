@@ -8716,6 +8716,11 @@
           "kind": "scalar",
           "type": "boolean",
           "name": "blockFriendRequests"
+        },
+        {
+          "kind": "scalar",
+          "type": "boolean",
+          "name": "profileVisible"
         }
       ]
     },
@@ -10387,6 +10392,36 @@
         {
           "kind": "scalar",
           "type": "int",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "boolean",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "int",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "int",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "int",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "int",
+          "name": ""
+        },
+        {
+          "kind": "scalar",
+          "type": "boolean",
           "name": ""
         }
       ]
@@ -17326,6 +17361,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 68,
+      "symbol": "ADD_CUSTOM_FILTER_WORD",
+      "path": "packages/communication/src/messages/outgoing/user/wordfilter/AddCustomFilterWordMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 90,
       "symbol": "REDEEM_COMMUNITY_GOAL_PRIZE",
       "path": "packages/communication/src/messages/outgoing/quest/RedeemCommunityGoalPrizeMessageComposer.ts",
@@ -17337,6 +17380,14 @@
       "header": 143,
       "symbol": "VOTE_FOR_ROOM",
       "path": "packages/communication/src/messages/outgoing/competition/VoteForRoomMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 145,
+      "symbol": "GET_CUSTOM_FILTER",
+      "path": "packages/communication/src/messages/outgoing/user/wordfilter/GetCustomFilterMessageComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17358,6 +17409,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 352,
+      "symbol": "HABBO_CLUB_EXTEND_CONFIRM",
+      "path": "packages/communication/src/messages/outgoing/catalog/HabboClubExtendConfirmMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 389,
       "symbol": "GETUSERGAMEACHIEVEMENTSMESSAGE",
       "path": "packages/communication/src/messages/outgoing/game/lobby/GetUserGameAchievementsMessageComposer.ts",
@@ -17366,9 +17425,25 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 391,
+      "symbol": "PURCHASE_SNOWWAR_GAME_TOKENS_OFFER",
+      "path": "packages/communication/src/messages/outgoing/catalog/PurchaseSnowWarGameTokensOfferComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 433,
       "symbol": "COMPETITION_ROOM_SEARCH",
       "path": "packages/communication/src/messages/outgoing/navigator/CompetitionRoomsSearchMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 485,
+      "symbol": "USER_BLOCK_LIST",
+      "path": "packages/communication/src/messages/outgoing/user/data/GetBlockedUsersComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17401,6 +17476,14 @@
       "header": 685,
       "symbol": "GO_TO_FLAT",
       "path": "packages/communication/src/messages/outgoing/room/session/GoToFlatMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 697,
+      "symbol": "USER_BLOCK",
+      "path": "packages/communication/src/messages/outgoing/user/data/BlockUserComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17454,6 +17537,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 818,
+      "symbol": "USER_SETTINGS_ONLINE_INDICATOR",
+      "path": "packages/communication/src/messages/outgoing/user/settings/UserSettingsOnlineIndicatorComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 865,
       "symbol": "FORWARD_TO_RANDOM_COMPETITION_ROOM",
       "path": "packages/communication/src/messages/outgoing/competition/ForwardToRandomCompetitionRoomMessageComposer.ts",
@@ -17473,6 +17564,14 @@
       "header": 882,
       "symbol": "APPROVE_ALL_MEMBERSHIP_REQUESTS",
       "path": "packages/communication/src/messages/outgoing/group/ApproveAllMembershipRequestsMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 980,
+      "symbol": "GET_SNOWWAR_GAME_TOKENS_OFFER",
+      "path": "packages/communication/src/messages/outgoing/catalog/GetSnowWarGameTokensOfferComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17537,6 +17636,22 @@
       "header": 1190,
       "symbol": "GET_SEASONAL_QUESTS_ONLY",
       "path": "packages/communication/src/messages/outgoing/quest/GetSeasonalQuestsOnlyMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 1226,
+      "symbol": "WIRED_MENU_SETTINGS_SAVE",
+      "path": "packages/communication/src/messages/outgoing/roomevents/WiredMenuSettingsComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 1228,
+      "symbol": "MARKETPLACE_CANCEL_ALL_OFFERS",
+      "path": "packages/communication/src/messages/outgoing/marketplace/CancelAllMarketplaceOffersMessageComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17646,6 +17761,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 1551,
+      "symbol": "MARKETPLACE_SELL_MULTIPLE_ITEMS",
+      "path": "packages/communication/src/messages/outgoing/marketplace/MakeMultipleOffersMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 1598,
       "symbol": "GAME2REQUESTFULLSTATUSUPDATEMESSAGE",
       "path": "packages/communication/src/messages/outgoing/game/ingame/Game2RequestFullStatusUpdateMessageComposer.ts",
@@ -17670,6 +17793,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 1776,
+      "symbol": "GAME2GETTOTALGROUPLEADERBOARD",
+      "path": "packages/communication/src/messages/outgoing/game/score/Game2GetTotalGroupLeaderboardComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 1849,
       "symbol": "GET_FAQ_TEXT",
       "path": "packages/communication/src/messages/outgoing/help/GetFaqTextMessageComposer.ts",
@@ -17686,6 +17817,22 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 1886,
+      "symbol": "USER_UNBLOCK",
+      "path": "packages/communication/src/messages/outgoing/user/data/UnblockUserComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 1996,
+      "symbol": "REMOVE_CUSTOM_FILTER_WORD",
+      "path": "packages/communication/src/messages/outgoing/user/wordfilter/RemoveCustomFilterWordMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 2012,
       "symbol": "MYSTERYBOXWAITINGCANCELEDMESSAGE",
       "path": "packages/communication/src/messages/outgoing/mysterybox/MysteryBoxWaitingCanceledMessageComposer.ts",
@@ -17697,6 +17844,14 @@
       "header": 2031,
       "symbol": "SEARCH_FAQS",
       "path": "packages/communication/src/messages/outgoing/help/SearchFaqsMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 2058,
+      "symbol": "MARKETPLACE_CLEAR_OWN_HISTORY",
+      "path": "packages/communication/src/messages/outgoing/marketplace/ClearOwnMarketplaceHistoryMessageComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -17846,6 +18001,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 2506,
+      "symbol": "USER_SETTINGS_CHAT_PREFERENCES",
+      "path": "packages/communication/src/messages/outgoing/user/settings/UserSettingsChatPreferencesComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 2518,
       "symbol": "RENTABLE_GET_RENT_OR_BUYOUT_OFFER",
       "path": "packages/communication/src/messages/outgoing/room/furniture/GetRentOrBuyoutOfferMessageComposer.ts",
@@ -17926,6 +18089,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 2691,
+      "symbol": "GAME2GETWEEKLYGROUPLEADERBOARD",
+      "path": "packages/communication/src/messages/outgoing/game/score/Game2GetWeeklyGroupLeaderboardComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 2721,
       "symbol": "VERIFY_CODE",
       "path": "packages/communication/src/messages/outgoing/gifts/VerifyCodeMessageComposer.ts",
@@ -17993,6 +18164,14 @@
       "header": 2864,
       "symbol": "GROUP_UNBLOCK_MEMBER",
       "path": "packages/communication/src/messages/outgoing/user/UnblockGroupMemberMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 2895,
+      "symbol": "GET_BADGE_INFO",
+      "path": "packages/communication/src/messages/outgoing/inventory/badges/GetBadgeInfoComposer.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18246,6 +18425,222 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 4090,
+      "symbol": "SEND_CHAT_GIF",
+      "path": "packages/communication/src/messages/outgoing/chatattachments/SendChatGifComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4091,
+      "symbol": "SAVE_VOICE_MESSAGE",
+      "path": "packages/communication/src/messages/outgoing/chatattachments/SaveVoiceMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4820,
+      "symbol": "BATTLE_PASS_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/battlepass/RequestBattlePassComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4821,
+      "symbol": "BATTLE_PASS_CLAIM",
+      "path": "packages/communication/src/messages/outgoing/battlepass/ClaimBattlePassTierComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4823,
+      "symbol": "BATTLE_PASS_ADMIN_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/battlepass/RequestBattlePassAdminComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4824,
+      "symbol": "BATTLE_PASS_SAVE_SEASON",
+      "path": "packages/communication/src/messages/outgoing/battlepass/SaveBattlePassSeasonComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4825,
+      "symbol": "BATTLE_PASS_SAVE_TIERS",
+      "path": "packages/communication/src/messages/outgoing/battlepass/SaveBattlePassTiersComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4826,
+      "symbol": "BATTLE_PASS_SAVE_TASKS",
+      "path": "packages/communication/src/messages/outgoing/battlepass/SaveBattlePassTasksComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4831,
+      "symbol": "BUILDERS_TOOL_STYLE",
+      "path": "packages/communication/src/messages/outgoing/furnistyle/BuildersToolStyleComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4832,
+      "symbol": "BUILDERS_TOOL_WALK_TILE",
+      "path": "packages/communication/src/messages/outgoing/furnistyle/BuildersToolWalkTileComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4833,
+      "symbol": "BUILDERS_TOOL_ROOM_STYLE",
+      "path": "packages/communication/src/messages/outgoing/furnistyle/BuildersToolRoomStyleComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4834,
+      "symbol": "BUILDERS_TOOL_ROOM_WALK_TILE",
+      "path": "packages/communication/src/messages/outgoing/furnistyle/BuildersToolRoomWalkTileComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4836,
+      "symbol": "SET_ROOM_SURFACE_STYLE",
+      "path": "packages/communication/src/messages/outgoing/roomsurface/SetRoomSurfaceStyleComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4838,
+      "symbol": "SET_ROOM_AMBIENT",
+      "path": "packages/communication/src/messages/outgoing/roomambient/SetRoomAmbientComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4850,
+      "symbol": "GET_GRAM_FEED",
+      "path": "packages/communication/src/messages/outgoing/gram/GetGramFeedComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4852,
+      "symbol": "GRAM_LIKE",
+      "path": "packages/communication/src/messages/outgoing/gram/GramLikeComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4854,
+      "symbol": "GET_GRAM_COMMENTS",
+      "path": "packages/communication/src/messages/outgoing/gram/GetGramCommentsComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4856,
+      "symbol": "GRAM_COMMENT",
+      "path": "packages/communication/src/messages/outgoing/gram/GramCommentComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4857,
+      "symbol": "GRAM_DELETE_COMMENT",
+      "path": "packages/communication/src/messages/outgoing/gram/GramDeleteCommentComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4858,
+      "symbol": "GET_GRAM_PHOTOS",
+      "path": "packages/communication/src/messages/outgoing/gram/GetGramPhotosComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4860,
+      "symbol": "GRAM_PUBLISH_PHOTO",
+      "path": "packages/communication/src/messages/outgoing/gram/GramPublishPhotoComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4861,
+      "symbol": "GRAM_PUBLISH_TEXT",
+      "path": "packages/communication/src/messages/outgoing/gram/GramPublishTextComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4863,
+      "symbol": "GET_GRAM_PROFILE",
+      "path": "packages/communication/src/messages/outgoing/gram/GetGramProfileComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4865,
+      "symbol": "GRAM_FOLLOW",
+      "path": "packages/communication/src/messages/outgoing/gram/GramFollowComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4904,
+      "symbol": "DELETE_MESSENGER_MESSAGE",
+      "path": "packages/communication/src/messages/outgoing/friendlist/DeleteMessengerMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4905,
+      "symbol": "CLEAR_MESSENGER_CONVERSATION",
+      "path": "packages/communication/src/messages/outgoing/friendlist/ClearMessengerConversationComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 4910,
+      "symbol": "REQUEST_FRIEND_ROOMS",
+      "path": "packages/communication/src/messages/outgoing/friendlist/RequestFriendRoomsComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 6200,
       "symbol": "POLL_VOTE_COUNTER",
       "path": "packages/communication/src/messages/outgoing/poll/VotePollCounterMessageComposer.ts",
@@ -18254,9 +18649,153 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 7020,
+      "symbol": "ROOM_REMOVE_BACKGROUND",
+      "path": "packages/communication/src/messages/outgoing/room/furniture/RoomRemoveBackgroundComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 7021,
+      "symbol": "ROOM_REMOVE_PAINT",
+      "path": "packages/communication/src/messages/outgoing/room/furniture/RoomRemovePaintComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 7022,
+      "symbol": "SET_BUILD_UNDERPASS",
+      "path": "packages/communication/src/messages/outgoing/room/furniture/buildheight/SetBuildUnderpassComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 9351,
       "symbol": "SET_BUILD_HEIGHT",
       "path": "packages/communication/src/messages/outgoing/room/furniture/buildheight/SetBuildHeightComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9360,
+      "symbol": "GET_HOT_LOOKS",
+      "path": "packages/communication/src/messages/outgoing/hotlooks/GetHotLooksComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9370,
+      "symbol": "GET_BADGE_LEADERBOARD",
+      "path": "packages/communication/src/messages/outgoing/inventory/badges/GetBadgeLeaderboardComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9380,
+      "symbol": "BADGE_ADMIN_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/inventory/badges/BadgeAdminRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9381,
+      "symbol": "BADGE_ADMIN_SET_RARITY",
+      "path": "packages/communication/src/messages/outgoing/inventory/badges/BadgeAdminSetRarityComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9382,
+      "symbol": "BADGE_ADMIN_UPLOAD",
+      "path": "packages/communication/src/messages/outgoing/inventory/badges/BadgeAdminUploadComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9450,
+      "symbol": "CUSTOM_BADGES_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/custombadges/CustomBadgesRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9451,
+      "symbol": "CUSTOM_BADGE_SAVE",
+      "path": "packages/communication/src/messages/outgoing/custombadges/CustomBadgeSaveComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9452,
+      "symbol": "CUSTOM_BADGE_DELETE",
+      "path": "packages/communication/src/messages/outgoing/custombadges/CustomBadgeDeleteComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9453,
+      "symbol": "CUSTOM_BADGE_TEXTS_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/custombadges/CustomBadgeTextsRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9460,
+      "symbol": "CREDITS_RESPONSE",
+      "path": "packages/communication/src/messages/outgoing/credits/CreditsResponseComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9470,
+      "symbol": "EMU_STATS_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/emustats/EmuStatsRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 10300,
+      "symbol": "DISCORD_LINK_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/discord/DiscordLinkRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 10301,
+      "symbol": "DISCORD_UNLINK",
+      "path": "packages/communication/src/messages/outgoing/discord/DiscordUnlinkComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 10302,
+      "symbol": "DISCORD_STATUS_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/discord/DiscordStatusRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 47,
+      "symbol": "GAME2_FRIENDS_LEADERBOARD",
+      "path": "packages/communication/src/messages/parser/game/score/Game2LeaderboardParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18270,9 +18809,49 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 175,
+      "symbol": "MARKETPLACE_CLEAR_OWN_HISTORY_RESULT",
+      "path": "packages/communication/src/messages/parser/marketplace/MarketplaceClearOwnHistoryResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 195,
       "symbol": "DIRECT_SMS_CLUB_BUY",
       "path": "packages/communication/src/messages/parser/catalog/DirectSMSClubBuyAvailableMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 347,
+      "symbol": "WIRED_ENVIRONMENT",
+      "path": "packages/communication/src/messages/parser/roomevents/WiredEnvironmentParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 366,
+      "symbol": "USER_BLOCK_RESULT",
+      "path": "packages/communication/src/messages/parser/user/BlockResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 438,
+      "symbol": "OFFICIAL_ROOMS",
+      "path": "packages/communication/src/messages/parser/navigator/OfficialRoomsParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 444,
+      "symbol": "GAME_CENTER_GAME_NOT_FOUND",
+      "path": "packages/communication/src/messages/parser/game/directory/Game2GameNotFoundMessageParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18366,6 +18945,14 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 1769,
+      "symbol": "GAME2_TOTAL_GROUP_LEADERBOARD",
+      "path": "packages/communication/src/messages/parser/game/score/Game2GroupLeaderboardParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 1878,
       "symbol": "QUEST_DAILY",
       "path": "packages/communication/src/messages/parser/quest/QuestDailyMessageParser.ts",
@@ -18377,6 +18964,14 @@
       "header": 1927,
       "symbol": "THUMBNAIL_UPDATE_RESULT",
       "path": "packages/communication/src/messages/parser/navigator/RoomThumbnailUpdateResultMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 1949,
+      "symbol": "MARKETPLACE_CANCEL_ALL_RESULT",
+      "path": "packages/communication/src/messages/parser/marketplace/MarketplaceCancelAllOffersResultParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18430,9 +19025,25 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 2594,
+      "symbol": "GAME2_TOTAL_LEADERBOARD",
+      "path": "packages/communication/src/messages/parser/game/score/Game2LeaderboardParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 2641,
       "symbol": "WEEKLY_GAME_REWARD",
       "path": "packages/communication/src/messages/parser/game/score/WeeklyGameRewardParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 2649,
+      "symbol": "USER_BLOCK_LIST",
+      "path": "packages/communication/src/messages/parser/user/BlockedUsersParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18457,6 +19068,14 @@
       "header": 2897,
       "symbol": "ROOM_SETTINGS_ERROR",
       "path": "packages/communication/src/messages/parser/roomsettings/RoomSettingsErrorParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 2956,
+      "symbol": "GAME2_WEEKLY_GROUP_LEADERBOARD",
+      "path": "packages/communication/src/messages/parser/game/score/Game2WeeklyGroupLeaderboardParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18494,9 +19113,49 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 3228,
+      "symbol": "BADGE_INFO",
+      "path": "packages/communication/src/messages/parser/inventory/badges/BadgeInfoParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 3319,
       "symbol": "COMMUNITY_GOAL_EARNED_PRIZES",
       "path": "packages/communication/src/messages/parser/quest/CommunityGoalEarnedPrizesMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 3333,
+      "symbol": "MODIFY_CUSTOM_FILTER_RESULT",
+      "path": "packages/communication/src/messages/parser/user/wordfilter/ModifyCustomFilterResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 3419,
+      "symbol": "SNOWWAR_GAME_TOKENS",
+      "path": "packages/communication/src/messages/parser/catalog/SnowWarGameTokensMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 3493,
+      "symbol": "GAME_CENTER_GAME_CANCELLED",
+      "path": "packages/communication/src/messages/parser/game/directory/Game2GameCancelledMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 3508,
+      "symbol": "GAME_CENTER_USER_BLOCKED",
+      "path": "packages/communication/src/messages/parser/game/directory/Game2UserBlockedMessageParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18534,6 +19193,14 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 3883,
+      "symbol": "CUSTOM_FILTER_RESULT",
+      "path": "packages/communication/src/messages/parser/user/wordfilter/CustomFilterResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 3954,
       "symbol": "COMPETITION_ROOMS_DATA",
       "path": "packages/communication/src/messages/parser/navigator/CompetitionRoomsDataMessageParser.ts",
@@ -18553,6 +19220,110 @@
       "header": 4088,
       "symbol": "FRIEND_TYPING",
       "path": "packages/communication/src/messages/parser/friendlist/FriendIsTypingParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4822,
+      "symbol": "BATTLE_PASS",
+      "path": "packages/communication/src/messages/parser/battlepass/BattlePassParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4827,
+      "symbol": "BATTLE_PASS_ADMIN",
+      "path": "packages/communication/src/messages/parser/battlepass/BattlePassAdminParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4830,
+      "symbol": "FURNI_STYLE",
+      "path": "packages/communication/src/messages/parser/furnistyle/FurniStyleParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4835,
+      "symbol": "ROOM_SURFACE_STYLE",
+      "path": "packages/communication/src/messages/parser/roomsurface/RoomSurfaceStyleParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4837,
+      "symbol": "ROOM_AMBIENT",
+      "path": "packages/communication/src/messages/parser/roomambient/RoomAmbientParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4851,
+      "symbol": "GRAM_FEED",
+      "path": "packages/communication/src/messages/parser/gram/GramFeedParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4853,
+      "symbol": "GRAM_POST_UPDATE",
+      "path": "packages/communication/src/messages/parser/gram/GramPostUpdateParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4855,
+      "symbol": "GRAM_COMMENTS",
+      "path": "packages/communication/src/messages/parser/gram/GramCommentsParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4859,
+      "symbol": "GRAM_PHOTOS",
+      "path": "packages/communication/src/messages/parser/gram/GramPhotosParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4862,
+      "symbol": "GRAM_NEW_POST",
+      "path": "packages/communication/src/messages/parser/gram/GramNewPostParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4864,
+      "symbol": "GRAM_PROFILE",
+      "path": "packages/communication/src/messages/parser/gram/GramProfileParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4906,
+      "symbol": "MESSENGER_MESSAGE_DELETED",
+      "path": "packages/communication/src/messages/parser/friendlist/MessengerConversationsParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 4910,
+      "symbol": "FRIEND_ROOMS",
+      "path": "packages/communication/src/messages/parser/friendlist/FriendRoomsParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
@@ -18606,9 +19377,89 @@
     {
       "direction": "server_to_client",
       "side": "typescript",
+      "header": 5300,
+      "symbol": "DISCORD_LINK_STATUS",
+      "path": "packages/communication/src/messages/parser/discord/DiscordLinkStatusParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
       "header": 9350,
       "symbol": "BUILD_HEIGHT_AVAILABLE",
       "path": "packages/communication/src/messages/parser/room/furniture/BuildHeightAvailableParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9360,
+      "symbol": "HOT_LOOKS",
+      "path": "packages/communication/src/messages/parser/hotlooks/HotLooksParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9370,
+      "symbol": "BADGE_LEADERBOARD",
+      "path": "packages/communication/src/messages/parser/inventory/badges/BadgeLeaderboardParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9380,
+      "symbol": "BADGE_ADMIN_PAGE",
+      "path": "packages/communication/src/messages/parser/inventory/badges/BadgeAdminPageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9381,
+      "symbol": "BADGE_ADMIN_RESULT",
+      "path": "packages/communication/src/messages/parser/inventory/badges/BadgeAdminResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9450,
+      "symbol": "CUSTOM_BADGES",
+      "path": "packages/communication/src/messages/parser/custombadges/CustomBadgesParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9451,
+      "symbol": "CUSTOM_BADGE_RESULT",
+      "path": "packages/communication/src/messages/parser/custombadges/CustomBadgeResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9452,
+      "symbol": "CUSTOM_BADGE_TEXTS",
+      "path": "packages/communication/src/messages/parser/custombadges/CustomBadgeTextsParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9460,
+      "symbol": "CREDITS_CHALLENGE",
+      "path": "packages/communication/src/messages/parser/credits/CreditsChallengeParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9470,
+      "symbol": "EMU_STATS",
+      "path": "packages/communication/src/messages/parser/emustats/EmuStatsParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     }
   ],

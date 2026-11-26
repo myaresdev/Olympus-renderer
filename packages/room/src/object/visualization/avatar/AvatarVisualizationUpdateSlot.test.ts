@@ -38,7 +38,23 @@ describe('AvatarVisualization update slot', () =>
         const visualization = avatar(1000, 7, 8);
 
         expect(visualization.takeUpdateSlot(1010)).toBe(true);
-        expect(visualization._lastUpdate).toBe(1041);
+        expect(visualization._lastUpdate).toBe(1010);
+    });
+
+    it('keeps the slot at the clock when the model changes in consecutive frames', () =>
+    {
+        const visualization = avatar(1000, 7, 8);
+
+        for(const time of [1010, 1026, 1042])
+        {
+            expect(visualization.takeUpdateSlot(time)).toBe(true);
+            expect(visualization._lastUpdate).toBe(time);
+        }
+
+        visualization.updateModelCounter = 8;
+
+        expect(visualization.takeUpdateSlot(1060)).toBe(false);
+        expect(visualization.takeUpdateSlot(1083)).toBe(true);
     });
 
     it('after a long pause a model change starts the window from now', () =>
