@@ -43,6 +43,8 @@ export interface IHotelViewLandingScene
     hallOfFameLayout: string;
     /** JSON array of { from, to, background } time windows in the hotel time zone; '' = no day/night cycle. */
     backgroundSchedule: string;
+    /** How many ranks the Hall of Fame shows; 10 when the plugin predates the setting. */
+    hallOfFameCount: number;
     hallOfFameEnabled: boolean;
     hallOfFameMode: string;
     hallOfFameCurrencyType: number;
@@ -69,14 +71,14 @@ export interface IHotelViewHallOfFameUser
 export class HotelViewLandingParser implements IMessageParser
 {
     private _canEdit: boolean = false;
-    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
+    private _scene: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '', hallOfFameCount: 10 };
     private _slots: IHotelViewLandingSlot[] = [];
     private _clock: IHotelViewClock = { seconds: 0, timeZone: '' };
 
     public flush(): boolean
     {
         this._canEdit = false;
-        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
+        this._scene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '', hallOfFameCount: 10 };
         this._slots = [];
         this._clock = { seconds: 0, timeZone: '' };
 
@@ -114,7 +116,8 @@ export class HotelViewLandingParser implements IMessageParser
             avatarDirection: 2,
             avatarAnimation: '',
             hallOfFameLayout: '',
-            backgroundSchedule: ''
+            backgroundSchedule: '',
+            hallOfFameCount: 10
         };
 
         const count = wrapper.readInt();
@@ -188,6 +191,9 @@ export class HotelViewLandingParser implements IMessageParser
             this._scene.backgroundSchedule = wrapper.readString();
             this._clock = { seconds: wrapper.readInt(), timeZone: wrapper.readString() };
         }
+
+        // The Hall of Fame size came after the clock, same rule.
+        if(wrapper.bytesAvailable) this._scene.hallOfFameCount = wrapper.readInt();
 
         return true;
     }
