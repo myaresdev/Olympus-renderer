@@ -4,6 +4,8 @@ Olympus-renderer started as a fork of [Nitro Renderer](https://github.com/billso
 
 Repository: <https://github.com/myaresdev/Olympus-renderer> · Client: [Olympus-UI](https://github.com/myaresdev/Olympus-UI) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin)
 
+Discord: [OION Labs](https://discord.gg/KfvrjXYbah) (support, install guide, announcements · supporto, guida d'installazione, annunci)
+
 ---
 
 ## 🇬🇧 Overview
