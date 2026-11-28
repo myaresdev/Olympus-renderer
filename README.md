@@ -107,6 +107,13 @@ Parsers and composers registered in `OlympusMessages.ts`, each with a Vitest con
 - Headers shared with [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin): every change must be replicated in both.
 - Rebrand: `@nitrots/*` → `@olympus/*`, `NitroMessages` → `OlympusMessages`, console banner, package metadata, CI, repo URLs on `myaresdev`.
 
+### Other CMSs
+
+- No CMS-specific code: the session ticket is read from `sso.ticket`, everything else travels over the `socket.url` WebSocket.
+- Messages to the page that embeds the client, as in Nitro: `postMessage` of `Nitro_LegacyExternalInterface` + JSON `{ method, params }` (`disconnect`, `heartBeat`, `openPage`, `openExternalLink`, …) and of `Nitro_LegacyExternalGameInterface` (`showGame`, `hideGame`). Optional: a page that does not listen ignores them; AtomCMS shows its «disconnected» overlay on `disconnect`.
+- Target origin: configuration key `legacy.parent.origin`, otherwise the last entry of `location.ancestorOrigins`; never `*`. Where `ancestorOrigins` is missing (Firefox) no message leaves without the key.
+- Messages from the page: accepted from the client's own origin or from `setAllowedOrigins`, and only for the `cycle*` methods in `ALLOWED_EXTERNAL_METHODS`.
+
 ---
 
 ## 🇮🇹 Panoramica
@@ -209,6 +216,13 @@ Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test
 - Pacchetti custom in `packages/communication/src/messages/{parser,incoming,outgoing}/<area>/`, registrati in `OlympusMessages.ts`.
 - Header condivisi con [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin): ogni modifica va replicata in entrambi.
 - Rebrand: `@nitrots/*` → `@olympus/*`, `NitroMessages` → `OlympusMessages`, banner console, metadata del package, CI, URL repo su `myaresdev`.
+
+### Altri CMS
+
+- Nessun codice specifico per un CMS: il ticket di sessione viene letto da `sso.ticket`, tutto il resto passa dal WebSocket `socket.url`.
+- Messaggi verso la pagina che ospita il client, come in Nitro: `postMessage` di `Nitro_LegacyExternalInterface` + JSON `{ method, params }` (`disconnect`, `heartBeat`, `openPage`, `openExternalLink`, …) e di `Nitro_LegacyExternalGameInterface` (`showGame`, `hideGame`). Facoltativi: una pagina che non li ascolta li ignora; AtomCMS mostra il riquadro «disconnected» su `disconnect`.
+- Origine di destinazione: chiave di configurazione `legacy.parent.origin`, altrimenti l'ultima voce di `location.ancestorOrigins`; mai `*`. Dove `ancestorOrigins` manca (Firefox), senza la chiave non parte nessun messaggio.
+- Messaggi dalla pagina: accettati dall'origine del client o da `setAllowedOrigins`, e solo per i metodi `cycle*` di `ALLOWED_EXTERNAL_METHODS`.
 
 ---
 
