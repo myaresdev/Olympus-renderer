@@ -1,10 +1,16 @@
+<p align="center">
+  <a href="https://discord.gg/KfvrjXYbah"><img src="https://img.shields.io/badge/Discord-OION%20Labs-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: OION Labs" height="56"></a>
+  <br>
+  <b><a href="https://discord.gg/KfvrjXYbah">discord.gg/KfvrjXYbah</a></b>
+  <br>
+  support, install guide, announcements · supporto, guida d'installazione, annunci
+</p>
+
 # Olympus Renderer
 
 Olympus-renderer started as a fork of [Nitro Renderer](https://github.com/billsonnn/nitro-renderer), by way of [Octane Renderer](https://github.com/duckietm/Octane-Renderer) by DuckieTM, as the companion of [Olympus-UI](https://github.com/myaresdev/Olympus-UI). It has since been largely rewritten and is a separate product: this version is developed independently by MyAres / OION Labs and is not produced, maintained or endorsed by Billsonnn / Nitro or by DuckieTM / Octane. Credit for the original code bases goes to their authors.
 
 Repository: <https://github.com/myaresdev/Olympus-renderer> · Client: [Olympus-UI](https://github.com/myaresdev/Olympus-UI) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin)
-
-Discord: [OION Labs](https://discord.gg/KfvrjXYbah) (support, install guide, announcements · supporto, guida d'installazione, annunci)
 
 ---
 
