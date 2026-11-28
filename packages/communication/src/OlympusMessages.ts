@@ -3,6 +3,7 @@ import { UnsupportedOutgoingHeader } from './messages/outgoing/UnsupportedOutgoi
 import { UserSettingsPrivacyComposer } from './messages/outgoing/user/settings/UserSettingsPrivacyComposer';
 import { RequestOfflineMessagesComposer } from './messages/outgoing/friendlist/RequestOfflineMessagesComposer';
 import { HotelViewLandingEvent, HotelViewLandingRequestComposer, HotelViewLandingSaveComposer, HotelViewLandingSaveSceneComposer, HotelViewLandingVoteComposer, HotelViewLandingResetVotesComposer } from './messages';
+import { ReceptionImageResultEvent, ReceptionImagesEvent, ReceptionImagesRequestComposer, ReceptionImageUploadComposer } from './messages';
 import { RoomUnitHabbiconEvent, UseHabbiconComposer } from './messages';
 import { Game2FriendsLeaderboardEvent, Game2GameCancelledMessageEvent, Game2GameNotFoundMessageEvent, Game2GetTotalGroupLeaderboardComposer, Game2GetWeeklyGroupLeaderboardComposer, Game2TotalGroupLeaderboardEvent, Game2TotalLeaderboardEvent, Game2UserBlockedMessageEvent, Game2WeeklyGroupLeaderboardEvent, GetSnowWarGameTokensOfferComposer, PurchaseSnowWarGameTokensOfferComposer, SnowWarGameTokensMessageEvent } from './messages';
 import { AddCustomFilterWordMessageComposer, CancelAllMarketplaceOffersMessageComposer, ClearOwnMarketplaceHistoryMessageComposer, CustomFilterResultEvent, GetCustomFilterMessageComposer, MakeMultipleOffersMessageComposer, MarketplaceCancelAllOffersResultEvent, MarketplaceClearOwnHistoryResultEvent, ModifyCustomFilterResultEvent, RemoveCustomFilterWordMessageComposer, WiredMenuSettingsComposer } from './messages';
@@ -764,6 +765,8 @@ export class OlympusMessages implements IMessageConfiguration
         this._events.set(IncomingHeader.AREA_HIDE, AreaHideMessageEvent);
         this._events.set(IncomingHeader.UNIT_HABBICON, RoomUnitHabbiconEvent);
         this._events.set(IncomingHeader.HOTEL_VIEW_LANDING, HotelViewLandingEvent);
+        this._events.set(IncomingHeader.RECEPTION_IMAGES, ReceptionImagesEvent);
+        this._events.set(IncomingHeader.RECEPTION_IMAGE_RESULT, ReceptionImageResultEvent);
 
         // Nick Icons
         this._events.set(IncomingHeader.USER_NICK_ICONS, UserNickIconsEvent);
@@ -982,6 +985,8 @@ export class OlympusMessages implements IMessageConfiguration
         this._composers.set(OutgoingHeader.HOTEL_VIEW_LANDING_SAVE_SCENE, HotelViewLandingSaveSceneComposer);
         this._composers.set(OutgoingHeader.HOTEL_VIEW_LANDING_VOTE, HotelViewLandingVoteComposer);
         this._composers.set(OutgoingHeader.HOTEL_VIEW_LANDING_RESET_VOTES, HotelViewLandingResetVotesComposer);
+        this._composers.set(OutgoingHeader.RECEPTION_IMAGES_REQUEST, ReceptionImagesRequestComposer);
+        this._composers.set(OutgoingHeader.RECEPTION_IMAGE_UPLOAD, ReceptionImageUploadComposer);
 
         // GIFTS
         this._composers.set(OutgoingHeader.GET_GIFT, GetGiftMessageComposer);

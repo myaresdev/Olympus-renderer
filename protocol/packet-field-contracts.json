@@ -18721,6 +18721,22 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 9418,
+      "symbol": "RECEPTION_IMAGES_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/landingview/ReceptionImagesRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9419,
+      "symbol": "RECEPTION_IMAGE_UPLOAD",
+      "path": "packages/communication/src/messages/outgoing/landingview/ReceptionImageUploadComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 9450,
       "symbol": "CUSTOM_BADGES_REQUEST",
       "path": "packages/communication/src/messages/outgoing/custombadges/CustomBadgesRequestComposer.ts",
@@ -19420,6 +19436,22 @@
       "header": 9381,
       "symbol": "BADGE_ADMIN_RESULT",
       "path": "packages/communication/src/messages/parser/inventory/badges/BadgeAdminResultParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9418,
+      "symbol": "RECEPTION_IMAGES",
+      "path": "packages/communication/src/messages/parser/landingview/ReceptionImagesParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9419,
+      "symbol": "RECEPTION_IMAGE_RESULT",
+      "path": "packages/communication/src/messages/parser/landingview/ReceptionImageResultParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     },
     {
