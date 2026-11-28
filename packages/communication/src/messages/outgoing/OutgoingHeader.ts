@@ -722,6 +722,8 @@ export class OutgoingHeader
     public static HOTEL_VIEW_LANDING_SAVE_SCENE = 9412;
     public static HOTEL_VIEW_LANDING_VOTE = 9413;
     public static HOTEL_VIEW_LANDING_RESET_VOTES = 9414;
+    public static RECEPTION_IMAGES_REQUEST = 9418;
+    public static RECEPTION_IMAGE_UPLOAD = 9419;
     public static USER_SETTINGS_PRIVACY = 9415;
     public static REQUEST_OFFLINE_MESSAGES = 9416;
     // Use habbicon (client -> server). 9417 to match emulator RoomUserHabbiconEvent;

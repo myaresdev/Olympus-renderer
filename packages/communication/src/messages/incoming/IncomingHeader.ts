@@ -641,6 +641,8 @@ export class IncomingHeader
 
     // Hotel view landing scene (server -> client)
     public static HOTEL_VIEW_LANDING = 9409;
+    public static RECEPTION_IMAGES = 9418;
+    public static RECEPTION_IMAGE_RESULT = 9419;
     // Room unit habbicon broadcast (server -> client). 9410 to match emulator
     // RoomUserHabbiconComposer; 6011 is reserved by SnowWar SAVE_EDITOR.
     public static UNIT_HABBICON = 9410;
