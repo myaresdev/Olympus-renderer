@@ -27,6 +27,14 @@ The rendering pipeline and settings handling were largely rewritten: no resoluti
 - `previewCanvasScale`: engine-side scale of the preview room (2× in the inventory); the background photo stays at native resolution.
 - `centerPreviewObject`: furni centred in the visible band of the canvas instead of on its tile.
 - Anchored objects lifted when the visible band leaves room below; background follows the zoom.
+- Background picture resampled on a 2D canvas to the size it is drawn at (halved while that leaves enough, then one step) and laid on whole pixels: shrunk by the GPU it blended two mip levels and thin diagonals came out beaded.
+
+### Room surfaces and ambient
+
+- Default surfaces: Arcturus stores `0.0` for "no paint", previously drawn as the hard-coded planes 111 and 201. Both now resolve to `room.default.floor` / `room.default.wall` from `renderer-config.json`. A `#rrggbb` plane id draws the plain materials (`floor_64_1`, `wall_64_2`) tinted in that colour.
+- Per-room surface style (4835 in, 4836 out): `RoomSurfaceStyleEvent` → `RoomEngine.updateRoomSurfaceStyle` → room object model (`ROOM_FLOOR_ALPHA/TINT`, `ROOM_WALL_ALPHA/TINT`). The tint is multiplied by the plane shade channel by channel, so the faces keep their shading; landscapes fade with the wall. A fifth int carries the colour behind the room (`-1` = stock black). A style arriving before the room object waits in `RoomData`.
+- Room ambient (4837 in, 4838 out): per-room colour grade, fixed or on a day cycle driven by the hotel clock appended to 4837, not by the client clock.
+- The room adjustment filter sits on the display and leaves the backdrop out, with `1/scale` resolution below 1×.
 
 ### Layered avatars
 
@@ -42,6 +50,14 @@ The rendering pipeline and settings handling were largely rewritten: no resoluti
 - Touch: `touchend` → `mouseup` + `click`; the `TOUCH_END → MOUSE_UP` branch existed but was unreachable.
 - Removed `TileCursorLogic.isMobileTouchDevice()` (upstream, `pointer: coarse`), which forced the tile cursor hidden on touch. The furni preview while moving uses the room object position (`getRoomObject(...).getLocation()`).
 - `room.camera.move.speed` and `follow_user` configurable.
+- Avatar effects: an action override (`mv`, `std`, `sit`, …) replaces only the frames of the sprites it names; the other sprites keep the default frames.
+- Seat offsets declared by the asset per direction (`logic.model.seatOffsets`); a furni whose model changes is redrawn in the same frame, and consecutive model changes no longer push the avatar update slot past the clock.
+- Protocol: a packet with an undefined field, an unknown stuff data format or a string longer than 65535 bytes is dropped instead of misaligning the stream; string length read as an unsigned short; encrypted sends reach the server in the order written.
+- Events: a failing listener no longer swallows the event; a listener removed during a dispatch is not called by it.
+- Session: a kick or a refused entry during a reconnect is not lost; the room password stays in memory, never in `sessionStorage`.
+- Textures and downloads: one download per content image and per badge with back-off on failure, capped image cache, texture pool dropping the buckets it no longer uses.
+- Sound: each furni plays its own sample instance at its pitch.
+- Messages to the parent window never use the `*` target; a configuration key cannot reach `Object.prototype`.
 
 ### Logging
 
@@ -49,12 +65,14 @@ The rendering pipeline and settings handling were largely rewritten: no resoluti
 
 ### Added packets
 
-Parsers and composers registered in `OlympusMessages.ts`, each with a Vitest contract test (packet write and read-back). Headers shared with the plugin.
+Parsers and composers registered in `OlympusMessages.ts`, each with a Vitest contract test (packet write and read-back). Field layouts listed in `protocol/packet-field-contracts.json`. Headers shared with the plugin.
 
 | Area | Header | Payload |
 |---|---|---|
 | Friends | 4910 | `FriendRooms`: for every room with friends online, id, name, owner, users/max and the list of friends inside (drawer "In room" tab) |
 | Console | — | read ticks and "typing" in private chat |
+| Messenger | 4900-4906 | persistent conversations: list, history, send with acknowledgement or failure, read cursor, delete message, clear conversation |
+| Gram | 4850-4865 | phone app feed: posts (photo or text), likes, comments, owned photos, publish, new post push, profile, follow |
 | Mentions | 4803… | list request, mention received, mark read, delete, preferences |
 | Profile | 3265 · 2388 · 9415 | `UserProfileParser` with online status, level and hidden profile; "Me" menu settings; privacy with a fourth flag |
 | Blocks | 485 / 697 / 1886 / 2649 / 366 | blocked list (`BlockedUsersManager`), block, unblock, result |
@@ -64,17 +82,22 @@ Parsers and composers registered in `OlympusMessages.ts`, each with a Vitest con
 | Chat | 4090 · 4091 | GIF send, voice message save |
 | Marketplace | 1228 / 1949 · 2058 / 175 · 1551 | withdraw all offers, clear history, multi-quantity offer |
 | Room | 7022 · 7020 / 7021 · 2208 · 1229 / 438 · 347 | underpass, remove background / paint, queue status, official rooms, `WiredEnvironment` |
+| Room surfaces | 4835 / 4836 | per-room floor and wall opacity and tint, colour behind the room |
+| Room ambient | 4837 / 4838 | per-room colour grade, fixed or day cycle, with the hotel clock |
 | Builders Tool | 4830 · 4831 · 4832 · 4833 | `FurniStyle` (alpha, scale, offset, tint per item), style edit, walkable tile with height, room-wide style with mask |
 | Wired Tools | — | room wired settings, runtime monitor, user variables, inspect / move |
 | Catalog / HC | 352 · 9360 | HC extension confirmation, hot looks |
-| Badges | 2895 / 3228 · 9370 | `BadgeInfo` (owners, rarity); badge leaderboard: per-badge stats, six rarity thresholds, eight boards with the player's rank |
-| Hotel view | 9409-9414 | landing (scene, slots, Hall of Fame, votes, save, reset) and community goal |
+| Badges | 2895 / 3228 · 9370 · 9380-9382 | `BadgeInfo` (owners, rarity); badge leaderboard: per-badge stats, six rarity thresholds, eight boards with the player's rank; staff badge manager: badge pages, manual rarity, upload |
+| Hotel view | 9409-9414 · 9418 / 9419 | landing (scene, slots, Hall of Fame with its size, votes, save, reset) and community goal; artwork folder list and upload in 400000-byte chunks |
 | Identity | 7011 · 7015-7019 | available nick icons, buy, enable, order, prefixes, result |
 | Infostand | 1031 | custom decoration |
-| Battle Pass | — | season, tiers, progress, claim |
+| Battle Pass | 4820-4827 | season, free and premium tiers, tasks, progress, claim; admin read and saves of season, tiers and tasks |
+| SnowStorm | 3419 · 980 / 391 · 444 / 3493 / 3508 · 47 / 2594 / 1769 / 2956 · 1776 / 2691 | game tokens and their offers; lobby notices (game not found, cancelled, user blocked); friends, all-time and group leaderboards; optional skill level and stats tails |
+| Habbicons | 9417 / 9410 | habbicon used by a player, broadcast to the room |
+| Emulator stats | 9470 | statistics snapshot for the staff window |
 | Camera | 1982… | room photo and thumbnail saved by the plugin |
 | Discord | 10300… | link request, status, unlink |
-| Misc | — | rare values, available commands, delete furni from inventory, unlimited wardrobe |
+| Misc | — | rare values, available commands with their aliases (4050), delete furni from inventory, unlimited wardrobe |
 
 ### Layout
 
@@ -107,6 +130,14 @@ La pipeline di rendering e la gestione delle impostazioni sono state in gran par
 - `previewCanvasScale`: scala della stanza di anteprima lato engine (2× nell'inventario); la foto di sfondo resta a risoluzione nativa.
 - `centerPreviewObject`: furno centrato nella banda visibile del canvas invece che sulla propria tile.
 - Oggetti ancorati alzati quando la banda visibile lascia spazio sotto; sfondo che segue lo zoom.
+- Foto di sfondo ricampionata su un canvas 2D alla dimensione a cui viene disegnata (dimezzata finché basta, poi un solo passo) e posata su pixel interi: ridotta dalla GPU mescolava due livelli di mip e le diagonali sottili uscivano a perline.
+
+### Superfici e ambiente della stanza
+
+- Superfici predefinite: Arcturus salva `0.0` per «nessuna pittura», prima disegnato con i piani fissi 111 e 201. Ora entrambi si risolvono in `room.default.floor` / `room.default.wall` di `renderer-config.json`. Un id di piano `#rrggbb` disegna i materiali lisci (`floor_64_1`, `wall_64_2`) tinti in quel colore.
+- Stile delle superfici per stanza (4835 in ingresso, 4836 in uscita): `RoomSurfaceStyleEvent` → `RoomEngine.updateRoomSurfaceStyle` → modello del room object (`ROOM_FLOOR_ALPHA/TINT`, `ROOM_WALL_ALPHA/TINT`). La tinta viene moltiplicata per l'ombreggiatura del piano canale per canale, quindi le facce mantengono il chiaroscuro; i paesaggi sfumano con la parete. Un quinto intero porta il colore dietro la stanza (`-1` = nero di serie). Uno stile arrivato prima del room object resta in attesa in `RoomData`.
+- Ambiente della stanza (4837 in ingresso, 4838 in uscita): correzione colore per stanza, fissa o a ciclo giornaliero guidato dall'orologio dell'hotel accodato al 4837, non da quello del client.
+- Il filtro di regolazione della stanza è applicato al display e lascia fuori lo sfondo, con risoluzione `1/scale` sotto 1×.
 
 ### Avatar a strati
 
@@ -122,6 +153,14 @@ La pipeline di rendering e la gestione delle impostazioni sono state in gran par
 - Touch: `touchend` → `mouseup` + `click`; il ramo `TOUCH_END → MOUSE_UP` esisteva ma non era raggiungibile.
 - Rimosso `TileCursorLogic.isMobileTouchDevice()` (upstream, `pointer: coarse`), che forzava il cursore della casella nascosto su touch. L'anteprima del furno durante lo spostamento usa la posizione del room object (`getRoomObject(...).getLocation()`).
 - `room.camera.move.speed` e `follow_user` configurabili.
+- Effetti avatar: un override d'azione (`mv`, `std`, `sit`, …) sostituisce solo i frame degli sprite che nomina; gli altri sprite mantengono i frame predefiniti.
+- Offset di seduta dichiarati dall'asset per direzione (`logic.model.seatOffsets`); un furno che cambia modello viene ridisegnato nello stesso frame, e cambi di modello consecutivi non spingono più lo slot di aggiornamento dell'avatar oltre l'orologio.
+- Protocollo: un pacchetto con un campo non definito, un formato stuff data sconosciuto o una stringa oltre 65535 byte viene scartato invece di disallineare il flusso; lunghezza delle stringhe letta come unsigned short; gli invii cifrati arrivano al server nell'ordine di scrittura.
+- Eventi: un listener che fallisce non inghiotte più l'evento; un listener rimosso durante un dispatch non viene chiamato da quel dispatch.
+- Sessione: un kick o un ingresso rifiutato durante una riconnessione non va perso; la password della stanza resta in memoria, mai in `sessionStorage`.
+- Texture e download: un solo download per immagine di contenuto e per distintivo, con attesa crescente dopo un errore, cache delle immagini limitata, pool delle texture che rilascia i bucket non più usati.
+- Audio: ogni furno riproduce la propria istanza del campione, alla propria intonazione.
+- I messaggi alla finestra genitore non usano mai la destinazione `*`; una chiave di configurazione non può raggiungere `Object.prototype`.
 
 ### Log
 
@@ -129,12 +168,14 @@ La pipeline di rendering e la gestione delle impostazioni sono state in gran par
 
 ### Pacchetti aggiunti
 
-Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test Vitest (scrittura e rilettura del pacchetto). Header condivisi con il plugin.
+Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test Vitest (scrittura e rilettura del pacchetto). Struttura dei campi elencata in `protocol/packet-field-contracts.json`. Header condivisi con il plugin.
 
 | Area | Header | Contenuto |
 |---|---|---|
 | Amici | 4910 | `FriendRooms`: per ogni stanza con amici online id, nome, proprietario, utenti/max e lista degli amici dentro (tab «In stanza» del cassetto) |
 | Console | — | spunte di lettura e «sta scrivendo» nella chat privata |
+| Messenger | 4900-4906 | conversazioni persistenti: elenco, cronologia, invio con conferma o errore, cursore di lettura, elimina messaggio, svuota conversazione |
+| Gram | 4850-4865 | feed dell'app del telefono: post (foto o testo), like, commenti, foto possedute, pubblicazione, notifica dei nuovi post, profilo, segui |
 | Menzioni | 4803… | richiesta elenco, menzione ricevuta, segna letto, elimina, preferenze |
 | Profilo | 3265 · 2388 · 9415 | `UserProfileParser` con stato online, livello e profilo nascosto; impostazioni del menu «Io»; privacy con quarto flag |
 | Blocchi | 485 / 697 / 1886 / 2649 / 366 | lista bloccati (`BlockedUsersManager`), blocca, sblocca, esito |
@@ -144,17 +185,22 @@ Parser e composer registrati in `OlympusMessages.ts`, ciascuno con contract test
 | Chat | 4090 · 4091 | invio GIF, salvataggio messaggio vocale |
 | Marketplace | 1228 / 1949 · 2058 / 175 · 1551 | ritira tutte le offerte, svuota cronologia, offerta multipla |
 | Stanza | 7022 · 7020 / 7021 · 2208 · 1229 / 438 · 347 | underpass, rimuovi sfondo / pittura, stato coda, stanze ufficiali, `WiredEnvironment` |
+| Superfici stanza | 4835 / 4836 | opacità e tinta di pavimento e pareti per stanza, colore dietro la stanza |
+| Ambiente stanza | 4837 / 4838 | correzione colore per stanza, fissa o a ciclo giornaliero, con l'orologio dell'hotel |
 | Builders Tool | 4830 · 4831 · 4832 · 4833 | `FurniStyle` (alpha, scala, offset, tinta per item), modifica stile, tile camminabile con altezza, stile su tutta la stanza con maschera |
 | Wired Tools | — | impostazioni wired della stanza, monitor runtime, variabili utente, inspect / move |
 | Catalogo / HC | 352 · 9360 | conferma estensione HC, hot looks |
-| Distintivi | 2895 / 3228 · 9370 | `BadgeInfo` (proprietari, rarità); classifica distintivi: statistiche per badge, sei soglie di rarità, otto classifiche con il rank del giocatore |
-| Hotel view | 9409-9414 | landing (scena, slot, Hall of Fame, voti, salvataggio, reset) e obiettivo di comunità |
+| Distintivi | 2895 / 3228 · 9370 · 9380-9382 | `BadgeInfo` (proprietari, rarità); classifica distintivi: statistiche per badge, sei soglie di rarità, otto classifiche con il rank del giocatore; gestione distintivi dello staff: pagine di distintivi, rarità manuale, caricamento |
+| Hotel view | 9409-9414 · 9418 / 9419 | landing (scena, slot, Hall of Fame con il numero di posizioni, voti, salvataggio, reset) e obiettivo di comunità; elenco della cartella degli artwork e caricamento a blocchi di 400000 byte |
 | Identità | 7011 · 7015-7019 | nick icon disponibili, acquisto, attivazione, ordine, prefissi, esito |
 | Infostand | 1031 | decorazione personalizzata |
-| Battle Pass | — | stagione, tier, progresso, riscatto |
+| Battle Pass | 4820-4827 | stagione, tier gratuiti e premium, compiti, progresso, riscatto; lettura e salvataggio di stagione, tier e compiti per lo staff |
+| SnowStorm | 3419 · 980 / 391 · 444 / 3493 / 3508 · 47 / 2594 / 1769 / 2956 · 1776 / 2691 | gettoni di gioco e relative offerte; avvisi della lobby (partita non trovata, annullata, utente bloccato); classifiche amici, di sempre e dei gruppi; code facoltative con livello di abilità e statistiche |
+| Habbicon | 9417 / 9410 | habbicon usato da un giocatore, ritrasmesso alla stanza |
+| Statistiche emulatore | 9470 | istantanea delle statistiche per la finestra dello staff |
 | Camera | 1982… | foto e miniatura stanza salvate dal plugin |
 | Discord | 10300… | richiesta collegamento, stato, scollega |
-| Varie | — | valori rari, comandi disponibili, elimina furni dall'inventario, guardaroba senza limite |
+| Varie | — | valori rari, comandi disponibili con i relativi alias (4050), elimina furni dall'inventario, guardaroba senza limite |
 
 ### Struttura
 
