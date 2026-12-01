@@ -22,7 +22,7 @@ TypeScript library that renders rooms and avatars with PixiJS 8 and handles the 
 
 The rendering pipeline and settings handling were largely rewritten: no resolution or filter value is hard-coded any more, everything goes through the `DprRenderingMode` module and is set by the client from `renderer-config.json`.
 
-- `renderer.resolution`: `device` (client default), `ceil`, `floor` or a number 0.5-4. Sets the canvas physical pixels (`GetDesiredResolution`).
+- `renderer.resolution`: `ceil` (renderer default, and the value in the Olympus-UI example configuration), `device`, `floor` or a number 0.5-4. Olympus-UI passes `device` when the key is missing. Sets the canvas physical pixels (`GetDesiredResolution`).
 - `renderer.scaleMode`: `nearest` (default), `linear`, `auto` (= `nearest` at integer resolution, `linear` otherwise). `SetDesiredScaleMode` / `SetDesiredResolutionMode` are the single entry point.
 - `PrepareRenderer` patches `GlTextureSystem.bindSource`: the current `scaleMode` is applied to every texture at bind time, except those flagged `nitroFixedScaleMode`; `updateStyle` skips destroyed sources. `resize` keeps `view.screen` in sync with the canvas texture.
 - `StartDprRenderingModeWatcher`: `matchMedia` on the device pixel ratio; on change a `resize` is emitted and the chain recomputes.
@@ -132,7 +132,7 @@ Libreria TypeScript che disegna stanze e avatar con PixiJS 8 e gestisce il proto
 
 La pipeline di rendering e la gestione delle impostazioni sono state in gran parte riscritte: nessun valore di risoluzione o filtro è più cablato nel codice, tutto passa dal modulo `DprRenderingMode` e viene impostato dal client a partire da `renderer-config.json`.
 
-- `renderer.resolution`: `device` (default lato client), `ceil`, `floor` o numero 0,5-4. Determina i pixel fisici del canvas (`GetDesiredResolution`).
+- `renderer.resolution`: `ceil` (default del renderer e valore nella configurazione di esempio di Olympus-UI), `device`, `floor` o numero 0,5-4. Olympus-UI passa `device` se la chiave manca. Determina i pixel fisici del canvas (`GetDesiredResolution`).
 - `renderer.scaleMode`: `nearest` (default), `linear`, `auto` (= `nearest` a risoluzione intera, `linear` altrimenti). `SetDesiredScaleMode` / `SetDesiredResolutionMode` sono l'unico punto di ingresso.
 - `PrepareRenderer` patcha `GlTextureSystem.bindSource`: lo `scaleMode` corrente viene applicato a ogni texture al bind, salvo quelle marcate `nitroFixedScaleMode`; `updateStyle` ignora le sorgenti distrutte. `resize` sincronizza `view.screen` con la texture del canvas.
 - `StartDprRenderingModeWatcher`: `matchMedia` sul device pixel ratio; al cambio viene emesso un `resize` e la catena si ricalcola.
