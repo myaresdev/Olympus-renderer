@@ -89,3 +89,22 @@ describe('avatar image picks the override from its current actions', () =>
         expect([ 0, 1, 2, 3 ].map(frame => createImage([ 'std', 'fx' ], frame).getLayerData(wheels).animationFrame)).toEqual([ 0, 0, 0, 0 ]);
     });
 });
+
+describe('a library with several effects', () =>
+{
+    it('registers every animation it holds, each under its own name', () =>
+    {
+        const manager = new AnimationManager();
+        const lights = { ...car, name: 'fx.601' } as unknown as IAssetAnimation;
+
+        expect(manager.registerAnimation(structure, { car, lights })).toBe(true);
+        expect(manager.getAnimation('fx.600')).not.toBeNull();
+        expect(manager.getAnimation('fx.601')).not.toBeNull();
+        expect(manager.getAnimation('fx.601')).not.toBe(manager.getAnimation('fx.600'));
+    });
+
+    it('registers nothing from an empty library', () =>
+    {
+        expect(new AnimationManager().registerAnimation(structure, {})).toBe(false);
+    });
+});

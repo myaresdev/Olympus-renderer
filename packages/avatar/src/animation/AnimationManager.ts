@@ -15,13 +15,19 @@ export class AnimationManager implements IAnimationManager
     {
         if(!animations) return false;
 
-        const animationData = animations[Object.keys(animations)[0]];
+        // a library can hold several effects (one animation each, named fx.<id>): register all of them
+        let registered = false;
 
-        const animation = new Animation(structure, animationData);
+        for(const animationData of Object.values(animations))
+        {
+            if(!animationData || !animationData.name) continue;
 
-        this._animations.set(animationData.name, animation);
+            this._animations.set(animationData.name, new Animation(structure, animationData));
 
-        return true;
+            registered = true;
+        }
+
+        return registered;
     }
 
     public getAnimation(animation: string): Animation
