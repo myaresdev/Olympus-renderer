@@ -735,4 +735,6 @@ export class OutgoingHeader
     public static CUSTOM_BADGE_TEXTS_REQUEST = 9453;
     public static CREDITS_RESPONSE = 9460;
     public static EMU_STATS_REQUEST = 9470;
+    public static PLUGIN_UI_REQUEST = 9480;
+    public static PLUGIN_UI_SEND = 9481;
 }

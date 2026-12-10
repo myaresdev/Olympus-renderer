@@ -612,6 +612,9 @@ export class IncomingHeader
     public static CUSTOM_BADGE_TEXTS = 9452;
     public static CREDITS_CHALLENGE = 9460;
     public static EMU_STATS = 9470;
+    public static PLUGIN_UI_FILE = 9480;
+    public static PLUGIN_UI_MODULES = 9481;
+    public static PLUGIN_UI_MESSAGE = 9482;
     public static MESSENGER_CONVERSATIONS = 4900;
     public static MESSENGER_HISTORY = 4901;
     public static MESSENGER_MESSAGE_ACK = 4902;

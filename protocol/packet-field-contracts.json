@@ -18785,6 +18785,22 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 9480,
+      "symbol": "PLUGIN_UI_REQUEST",
+      "path": "packages/communication/src/messages/outgoing/pluginui/PluginUiRequestComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9481,
+      "symbol": "PLUGIN_UI_SEND",
+      "path": "packages/communication/src/messages/outgoing/pluginui/PluginUiSendComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 10300,
       "symbol": "DISCORD_LINK_REQUEST",
       "path": "packages/communication/src/messages/outgoing/discord/DiscordLinkRequestComposer.ts",
@@ -19492,6 +19508,30 @@
       "header": 9470,
       "symbol": "EMU_STATS",
       "path": "packages/communication/src/messages/parser/emustats/EmuStatsParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9480,
+      "symbol": "PLUGIN_UI_FILE",
+      "path": "packages/communication/src/messages/parser/pluginui/PluginUiFileParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9481,
+      "symbol": "PLUGIN_UI_MODULES",
+      "path": "packages/communication/src/messages/parser/pluginui/PluginUiModulesParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9482,
+      "symbol": "PLUGIN_UI_MESSAGE",
+      "path": "packages/communication/src/messages/parser/pluginui/PluginUiMessageParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     }
   ],
