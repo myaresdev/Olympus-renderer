@@ -18801,6 +18801,46 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 9510,
+      "symbol": "REQUEST_EVENTS_SCHEDULE",
+      "path": "packages/communication/src/messages/outgoing/events/RequestEventsScheduleComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9511,
+      "symbol": "SAVE_SCHEDULED_EVENT",
+      "path": "packages/communication/src/messages/outgoing/events/SaveScheduledEventComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9512,
+      "symbol": "DELETE_SCHEDULED_EVENT",
+      "path": "packages/communication/src/messages/outgoing/events/DeleteScheduledEventComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9513,
+      "symbol": "ASK_FOR_EVENT",
+      "path": "packages/communication/src/messages/outgoing/events/AskForEventComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
+      "header": 9514,
+      "symbol": "REQUEST_UPCOMING_EVENTS",
+      "path": "packages/communication/src/messages/outgoing/events/RequestUpcomingEventsComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 10300,
       "symbol": "DISCORD_LINK_REQUEST",
       "path": "packages/communication/src/messages/outgoing/discord/DiscordLinkRequestComposer.ts",
@@ -19532,6 +19572,22 @@
       "header": 9482,
       "symbol": "PLUGIN_UI_MESSAGE",
       "path": "packages/communication/src/messages/parser/pluginui/PluginUiMessageParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9610,
+      "symbol": "EVENTS_SCHEDULE",
+      "path": "packages/communication/src/messages/parser/events/EventsScheduleParser.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "server_to_client",
+      "side": "typescript",
+      "header": 9611,
+      "symbol": "EVENTS_UPCOMING",
+      "path": "packages/communication/src/messages/parser/events/UpcomingEventsParser.ts",
       "reason": "Header is registered only by the Nitro Renderer packet registry"
     }
   ],
