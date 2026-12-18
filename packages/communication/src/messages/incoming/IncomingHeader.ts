@@ -592,6 +592,8 @@ export class IncomingHeader
 
     // Custom features — IDs 9400+ reserved
     public static RARE_VALUES = 9400;
+    public static EVENTS_SCHEDULE = 9610;
+    public static EVENTS_UPCOMING = 9611;
     public static WHEEL_DATA = 9401;
     public static WHEEL_RESULT = 9402;
     public static WHEEL_RECENT_WINS = 9403;

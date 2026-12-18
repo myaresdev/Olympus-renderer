@@ -662,6 +662,11 @@ export class OutgoingHeader
 
     // Custom features — IDs 9300+ reserved
     public static REQUEST_RARE_VALUES = 9300;
+    public static REQUEST_EVENTS_SCHEDULE = 9510;
+    public static SAVE_SCHEDULED_EVENT = 9511;
+    public static DELETE_SCHEDULED_EVENT = 9512;
+    public static ASK_FOR_EVENT = 9513;
+    public static REQUEST_UPCOMING_EVENTS = 9514;
     public static WHEEL_OPEN = 9301;
     public static WHEEL_SPIN = 9302;
     public static WHEEL_BUY_SPIN = 9303;

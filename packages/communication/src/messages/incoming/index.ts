@@ -37,6 +37,7 @@ export * from './pluginui';
 export * from './hotlooks';
 export * from './housekeeping';
 export * from './rarevalues';
+export * from './events';
 export * from './soundboard';
 export * from './traxeditor';
 export * from './wheel';

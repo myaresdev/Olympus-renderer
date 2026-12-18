@@ -32,6 +32,7 @@ import { CatalogProductMetadataComposer } from './messages/outgoing/catalog/meta
 import { CatalogRuntimeConfigurationEvent } from './messages/incoming/catalog/configuration';
 import { CatalogRuntimeConfigurationComposer } from './messages/outgoing/catalog/configuration';
 import { RareValuesEvent, RequestRareValuesComposer } from './messages';
+import { AskForEventComposer, DeleteScheduledEventComposer, EventsScheduleEvent, RequestEventsScheduleComposer, RequestUpcomingEventsComposer, SaveScheduledEventComposer, UpcomingEventsEvent } from './messages';
 import { EmuStatsEvent, EmuStatsRequestComposer } from './messages';
 import { PluginUiFileEvent, PluginUiMessageEvent, PluginUiModulesEvent, PluginUiRequestComposer, PluginUiSendComposer } from './messages';
 import { WheelBuySpinComposer, WheelDataEvent, WheelOpenComposer, WheelRecentWinsEvent, WheelResultEvent, WheelSpinComposer } from './messages';
@@ -645,6 +646,8 @@ export class OlympusMessages implements IMessageConfiguration
 
         // Custom features
         this._events.set(IncomingHeader.RARE_VALUES, RareValuesEvent);
+        this._events.set(IncomingHeader.EVENTS_SCHEDULE, EventsScheduleEvent);
+        this._events.set(IncomingHeader.EVENTS_UPCOMING, UpcomingEventsEvent);
         this._events.set(IncomingHeader.WHEEL_DATA, WheelDataEvent);
         this._events.set(IncomingHeader.WHEEL_RESULT, WheelResultEvent);
         this._events.set(IncomingHeader.WHEEL_RECENT_WINS, WheelRecentWinsEvent);
@@ -1595,6 +1598,11 @@ export class OlympusMessages implements IMessageConfiguration
 
         // Custom features
         this._composers.set(OutgoingHeader.REQUEST_RARE_VALUES, RequestRareValuesComposer);
+        this._composers.set(OutgoingHeader.REQUEST_EVENTS_SCHEDULE, RequestEventsScheduleComposer);
+        this._composers.set(OutgoingHeader.SAVE_SCHEDULED_EVENT, SaveScheduledEventComposer);
+        this._composers.set(OutgoingHeader.DELETE_SCHEDULED_EVENT, DeleteScheduledEventComposer);
+        this._composers.set(OutgoingHeader.ASK_FOR_EVENT, AskForEventComposer);
+        this._composers.set(OutgoingHeader.REQUEST_UPCOMING_EVENTS, RequestUpcomingEventsComposer);
         this._composers.set(OutgoingHeader.WHEEL_OPEN, WheelOpenComposer);
         this._composers.set(OutgoingHeader.WHEEL_SPIN, WheelSpinComposer);
         this._composers.set(OutgoingHeader.WHEEL_BUY_SPIN, WheelBuySpinComposer);
