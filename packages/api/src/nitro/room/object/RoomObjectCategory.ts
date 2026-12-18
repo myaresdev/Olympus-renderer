@@ -6,4 +6,5 @@ export class RoomObjectCategory
     public static WALL: number = 20;
     public static UNIT: number = 100;
     public static CURSOR: number = 200;
+    public static FLOOR_MARK: number = 300;
 }

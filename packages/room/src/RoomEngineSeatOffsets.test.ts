@@ -1,6 +1,7 @@
 import { RoomObjectCategory, RoomObjectVariable } from '@olympus/api';
 import { describe, expect, it, vi } from 'vitest';
 import { RoomEngine } from './RoomEngine';
+import { ObjectAvatarAttachUpdateMessage } from './messages';
 import { RoomObjectModel } from './object';
 
 vi.mock('./GetRoomEngine', () => ({ GetRoomEngine: () => null }));
@@ -221,6 +222,120 @@ describe('RoomEngine seat offsets declared by the asset', () =>
         (engine as any).syncSeatOffsets(ROOM);
 
         expect(offsetOf(user)).toEqual({ x: 10, y: 20 });
+    });
+});
+
+describe('RoomEngine seat offsets of a unit carried by a furni', () =>
+{
+    const carried = (x: number, y: number) =>
+    {
+        const user = avatar(x, y);
+
+        user.model.setValue(RoomObjectVariable.FIGURE_ATTACHED_FURNI, 1030);
+
+        return user;
+    };
+
+    it('the furni between two tiles, mid-slide: the unit keeps the offset the furni declares', () =>
+    {
+        const rider = carried(7, 10);
+        const sitter = avatar(7, 10);
+        const vehicle = car(0);
+
+        vehicle.location = { x: 7.4, y: 9.6, z: 0 };
+
+        const engine = fixture([ vehicle ], [ rider, sitter ]);
+
+        (engine as any).syncSeatOffsets(ROOM);
+
+        expect(offsetOf(rider)).toEqual({ x: 0, y: 25 });
+        // the footprint alone loses it: the tile is not inside one that starts at 7.4
+        expect(offsetOf(sitter)).toEqual({ x: 0, y: 0 });
+    });
+
+    it('the offset is the one of the way the furni faces, and none on a diagonal', () =>
+    {
+        for(const [ degrees, offset ] of [ [ 270, { x: 25, y: 0 } ], [ 180, { x: 0, y: 0 } ], [ 225, { x: 0, y: 0 } ] ] as [ number, { x: number, y: number } ][])
+        {
+            const rider = carried(20, 20);
+            const engine = fixture([ car(degrees) ], [ rider ]);
+
+            (engine as any).syncSeatOffsets(ROOM);
+
+            expect(offsetOf(rider)).toEqual(offset);
+        }
+    });
+
+    it('a slide that turns the furni moves its riders to the new offset', () =>
+    {
+        const rider = carried(7, 10);
+        const vehicle = car(0);
+        const engine = fixture([ vehicle ], [ rider ]);
+
+        engine.rollRoomObjectFloor(ROOM, vehicle.id, { x: 7, y: 9, z: 0 } as any, { x: 8, y: 9, z: 0 } as any, 250, { x: 270, y: 0, z: 0 } as any, 1);
+
+        expect(offsetOf(rider)).toEqual({ x: 25, y: 0 });
+    });
+
+    it('a carrier that is no longer in the room: the tile under the unit decides again', () =>
+    {
+        const rider = carried(8, 11);
+        const engine = fixture([], [ rider ]);
+
+        (engine as any).syncSeatOffsets(ROOM);
+
+        expect(offsetOf(rider)).toEqual({ x: 0, y: 0 });
+    });
+
+    it('att: the unit is handed to the furni with its place on it, and takes the furni\'s offset', () =>
+    {
+        const rider = avatar(20, 20);
+        const vehicle = car(0);
+        const engine = fixture([ vehicle ], [ rider ]);
+
+        // what the unit's logic does with the message
+        rider.processUpdateMessage.mockImplementation((message: ObjectAvatarAttachUpdateMessage) => rider.model.setValue(RoomObjectVariable.FIGURE_ATTACHED_FURNI, (message.carrier ? message.carrier.id : 0)));
+        Object.assign(engine, { getRoomObjectUser: () => rider });
+
+        expect(engine.updateRoomObjectUserAttachment(ROOM, rider.id, 1030, 1, 2, 1.15)).toBe(true);
+
+        const message = rider.processUpdateMessage.mock.calls[0][0] as ObjectAvatarAttachUpdateMessage;
+
+        expect(message).toBeInstanceOf(ObjectAvatarAttachUpdateMessage);
+        expect(message.carrier).toBe(vehicle);
+        expect({ x: message.offset.x, y: message.offset.y, z: message.offset.z }).toEqual({ x: 1, y: 2, z: 1.15 });
+        expect(offsetOf(rider)).toEqual({ x: 0, y: 25 });
+    });
+
+    it('no att: a carried unit is let go and its tile decides, a unit nobody carries is told nothing', () =>
+    {
+        const rider = carried(20, 20);
+        const walker = avatar(3, 3);
+        const engine = fixture([ car(0) ], [ rider, walker ]);
+
+        rider.processUpdateMessage.mockImplementation((message: ObjectAvatarAttachUpdateMessage) => rider.model.setValue(RoomObjectVariable.FIGURE_ATTACHED_FURNI, (message.carrier ? message.carrier.id : 0)));
+        Object.assign(engine, { getRoomObjectUser: (roomId: number, id: number) => ((id === 1) ? rider : walker) });
+        (engine as any).syncSeatOffsets(ROOM);
+
+        expect(offsetOf(rider)).toEqual({ x: 0, y: 25 });
+
+        expect(engine.updateRoomObjectUserAttachment(ROOM, 1, 0)).toBe(false);
+        expect((rider.processUpdateMessage.mock.calls[0][0] as ObjectAvatarAttachUpdateMessage).carrier).toBeNull();
+        expect(offsetOf(rider)).toEqual({ x: 0, y: 0 });
+
+        expect(engine.updateRoomObjectUserAttachment(ROOM, 2, 0)).toBe(false);
+        expect(walker.processUpdateMessage).not.toHaveBeenCalled();
+    });
+
+    it('att for a furni that is not in the room: the unit is not carried', () =>
+    {
+        const walker = avatar(3, 3);
+        const engine = fixture([], [ walker ]);
+
+        Object.assign(engine, { getRoomObjectUser: () => walker });
+
+        expect(engine.updateRoomObjectUserAttachment(ROOM, 1, 1030, 1, 2, 1.15)).toBe(false);
+        expect(walker.processUpdateMessage).not.toHaveBeenCalled();
     });
 });
 

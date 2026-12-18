@@ -2,6 +2,7 @@ import { AlphaTolerance, AvatarAction, AvatarGuideStatus, AvatarSetType, IAdvanc
 import { GetAssetManager } from '@olympus/assets';
 import { AdvancedMap, GetRenderer } from '@olympus/utils';
 import { Container, RenderTexture, Sprite, Texture } from 'pixi.js';
+import { riderOffsetOnScreen } from '../../../utils/RiderOffset';
 import { projectTileOffset } from '../furniture/FurniStyleVisualizationPolicy';
 import { RoomObjectSpriteVisualization } from '../RoomObjectSpriteVisualization';
 import { RoomWindowReflectionState } from '../RoomWindowReflectionState';
@@ -53,6 +54,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
     private _postureOffset: number;
     private _verticalOffset: number;
     private _seatOffsetX: number;
+    private _riderAhead: number;
+    private _riderRight: number;
+    private _riderUp: number;
     private _seatOffsetY: number;
     private _angle: number;
     private _headAngle: number;
@@ -115,6 +119,9 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
         this._postureOffset = 0;
         this._verticalOffset = 0;
         this._seatOffsetX = 0;
+        this._riderAhead = 0;
+        this._riderRight = 0;
+        this._riderUp = 0;
         this._seatOffsetY = 0;
         this._angle = -1;
         this._headAngle = -1;
@@ -337,9 +344,11 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
                 if(sprite.texture)
                 {
                     const seatOffset = projectTileOffset(this._seatOffsetX, this._seatOffsetY, scale);
+                    // the avatar alone, inside what its effect draws (status action "rid"): the effect's sprites below do not take it
+                    const riderOffset = riderOffsetOnScreen(this._riderAhead, this._riderRight, this._riderUp, this.object.getDirection().x, scale);
 
-                    sprite.offsetX = ((((-1 * scale) / 2) + canvasOffsets[0]) - ((sprite.texture.width - scale) / 2)) + seatOffset.x;
-                    sprite.offsetY = (((-(sprite.texture.height) + (scale / 4)) + canvasOffsets[1]) + this._postureOffset) + seatOffset.y;
+                    sprite.offsetX = ((((-1 * scale) / 2) + canvasOffsets[0]) - ((sprite.texture.width - scale) / 2)) + seatOffset.x + riderOffset.x;
+                    sprite.offsetY = (((-(sprite.texture.height) + (scale / 4)) + canvasOffsets[1]) + this._postureOffset) + seatOffset.y + riderOffset.y;
 
                     if(this._isLaying)
                     {
@@ -735,13 +744,27 @@ export class AvatarVisualization extends RoomObjectSpriteVisualization implement
             needsUpdate = true;
         }
 
-        const seatOffsetX = (model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_X) || 0);
-        const seatOffsetY = (model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_Y) || 0);
+        // the seat's offset plus the one the server asked for (status action "ofs")
+        const seatOffsetX = ((model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_X) || 0) + (model.getValue<number>(RoomObjectVariable.FIGURE_UNIT_OFFSET_X) || 0));
+        const seatOffsetY = ((model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_Y) || 0) + (model.getValue<number>(RoomObjectVariable.FIGURE_UNIT_OFFSET_Y) || 0));
 
         if((seatOffsetX !== this._seatOffsetX) || (seatOffsetY !== this._seatOffsetY))
         {
             this._seatOffsetX = seatOffsetX;
             this._seatOffsetY = seatOffsetY;
+
+            needsUpdate = true;
+        }
+
+        const riderAhead = (model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_AHEAD) || 0);
+        const riderRight = (model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_RIGHT) || 0);
+        const riderUp = (model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_UP) || 0);
+
+        if((riderAhead !== this._riderAhead) || (riderRight !== this._riderRight) || (riderUp !== this._riderUp))
+        {
+            this._riderAhead = riderAhead;
+            this._riderRight = riderRight;
+            this._riderUp = riderUp;
 
             needsUpdate = true;
         }

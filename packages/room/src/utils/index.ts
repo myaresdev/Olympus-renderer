@@ -1,5 +1,7 @@
+export * from './FloorTrail';
 export * from './FurnitureStackingHeightMap';
 export * from './LegacyWallGeometry';
+export * from './RiderOffset';
 export * from './RoomAreaSelectionManager';
 export * from './RoomCamera';
 export * from './RoomData';
@@ -13,3 +15,5 @@ export * from './RoomShakingEffect';
 export * from './SeatOffsetPolicy';
 export * from './SelectedRoomObjectData';
 export * from './TileObjectMap';
+export * from './UnitAttachment';
+export * from './UnitOffset';

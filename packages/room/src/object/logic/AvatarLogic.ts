@@ -2,7 +2,8 @@
 import { AvatarAction, IRoomGeometry, IRoomObjectModel, IVector3D, MouseEventType, RoomObjectVariable } from '@olympus/api';
 import { RoomObjectFurnitureActionEvent, RoomObjectMouseEvent, RoomObjectMoveEvent, RoomSpriteMouseEvent } from '@olympus/events';
 import { GetTickerTime, Vector3d } from '@olympus/utils';
-import { ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSelectedMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
+import { ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOffsetUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarRiderUpdateMessage, ObjectAvatarSelectedMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
+import { UnitOffsetBlend } from '../../utils/UnitOffset';
 import { HabbiconAssetManager } from '../visualization/avatar/additions/HabbiconAssetManager';
 import { MovingObjectLogic } from './MovingObjectLogic';
 
@@ -41,6 +42,7 @@ export class AvatarLogic extends MovingObjectLogic
     private _habbiconSpinEndTimestamp: number;
     private _habbiconSpinOffset: number;
     private _pendingSpinHabbiconId: number;
+    private _unitOffset: UnitOffsetBlend;
 
     constructor()
     {
@@ -67,6 +69,7 @@ export class AvatarLogic extends MovingObjectLogic
         this._habbiconSpinEndTimestamp = 0;
         this._habbiconSpinOffset = 0;
         this._pendingSpinHabbiconId = 0;
+        this._unitOffset = new UnitOffsetBlend();
     }
 
     public getEventTypes(): string[]
@@ -114,8 +117,19 @@ export class AvatarLogic extends MovingObjectLogic
         if(model) this.updateModel(this.time, model);
     }
 
+    /* The offset the server asked for (status action "ofs"), as it is at this time. */
+    private updateUnitOffset(time: number, model: IRoomObjectModel): void
+    {
+        const offset = this._unitOffset.at(time);
+
+        if((model.getValue<number>(RoomObjectVariable.FIGURE_UNIT_OFFSET_X) || 0) !== offset.x) model.setValue(RoomObjectVariable.FIGURE_UNIT_OFFSET_X, offset.x);
+        if((model.getValue<number>(RoomObjectVariable.FIGURE_UNIT_OFFSET_Y) || 0) !== offset.y) model.setValue(RoomObjectVariable.FIGURE_UNIT_OFFSET_Y, offset.y);
+    }
+
     private updateModel(time: number, model: IRoomObjectModel): void
     {
+        this.updateUnitOffset(time, model);
+
         if(this._talkingEndTimestamp > 0)
         {
             if(time > this._talkingEndTimestamp)
@@ -328,6 +342,24 @@ export class AvatarLogic extends MovingObjectLogic
         if(message instanceof ObjectAvatarDanceUpdateMessage)
         {
             model.setValue(RoomObjectVariable.FIGURE_DANCE, message.danceStyle);
+
+            return;
+        }
+
+        if(message instanceof ObjectAvatarOffsetUpdateMessage)
+        {
+            this._unitOffset.set(message.x, message.y, message.duration, this.time);
+            this.updateUnitOffset(this.time, model);
+
+            return;
+        }
+
+        if(message instanceof ObjectAvatarRiderUpdateMessage)
+        {
+            // the server says it again with every hop of a vehicle: only a change touches the model
+            if((model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_AHEAD) || 0) !== message.ahead) model.setValue(RoomObjectVariable.FIGURE_RIDER_AHEAD, message.ahead);
+            if((model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_RIGHT) || 0) !== message.right) model.setValue(RoomObjectVariable.FIGURE_RIDER_RIGHT, message.right);
+            if((model.getValue<number>(RoomObjectVariable.FIGURE_RIDER_UP) || 0) !== message.up) model.setValue(RoomObjectVariable.FIGURE_RIDER_UP, message.up);
 
             return;
         }

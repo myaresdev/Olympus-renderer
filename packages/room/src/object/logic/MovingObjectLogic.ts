@@ -1,6 +1,6 @@
 import { IRoomObjectController, IRoomObjectModel, IRoomObjectUpdateMessage, IVector3D, RoomObjectVariable } from '@olympus/api';
 import { Vector3d } from '@olympus/utils';
-import { ObjectMoveUpdateMessage } from '../../messages';
+import { ObjectAvatarAttachUpdateMessage, ObjectMoveUpdateMessage } from '../../messages';
 import { RoomObjectLogicBase } from './RoomObjectLogicBase';
 
 export class MovingObjectLogic extends RoomObjectLogicBase
@@ -26,6 +26,8 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     private _locationDelta: Vector3d;
     private _followObject: IRoomObjectController;
     private _followOffset: Vector3d;
+    private _carrier: IRoomObjectController;
+    private _carrierOffset: Vector3d;
     private _lastUpdateTime: number;
     private _changeTime: number;
     private _updateInterval: number;
@@ -43,6 +45,8 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         this._locationDelta = new Vector3d();
         this._followObject = null;
         this._followOffset = new Vector3d();
+        this._carrier = null;
+        this._carrierOffset = new Vector3d();
         this._lastUpdateTime = 0;
         this._changeTime = 0;
         this._updateInterval = MovingObjectLogic.DEFAULT_UPDATE_INTERVAL;
@@ -54,6 +58,7 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     public dispose(): void
     {
         this._liftAmount = 0;
+        this._carrier = null;
         this._queuedMoveMessages = [];
         this._lastSlideArrivalTime = 0;
         this._estimatedSlidePeriod = 0;
@@ -146,6 +151,8 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         this._lastUpdateTime = this.time;
 
         if(completedInterpolation) this.processQueuedMoveMessage();
+
+        if(this._carrier) this.followCarrier();
     }
 
     public setObject(object: IRoomObjectController): void
@@ -159,6 +166,16 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     {
         if(!message) return;
 
+        if(message instanceof ObjectAvatarAttachUpdateMessage) return this.setCarrier(message.carrier, message.offset);
+
+        this.processLocationMessage(message);
+
+        // a carried object stays on its carrier whatever the message says of its place
+        if(this._carrier) this.followCarrier();
+    }
+
+    private processLocationMessage(message: IRoomObjectUpdateMessage): void
+    {
         if(message instanceof ObjectMoveUpdateMessage)
         {
             if(this.shouldApplyInstantMoveMessage(message))
@@ -178,9 +195,13 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
             if(requiresCustomMoveHandling)
             {
+                // A move the server says has already begun is never queued behind
+                // the one in progress: it takes over from where the object is.
+                const takeOverLocation = this.getTakeOverLocation(message);
+
                 if(this.object && message.direction) this.object.setDirection(message.direction);
 
-                return this.processMoveMessage(message);
+                return this.processMoveMessage(message, false, takeOverLocation);
             }
 
             // A chained slide must be queued BEFORE the base handler runs:
@@ -244,11 +265,15 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         return fromQueue ? this._estimatedSlidePeriod : (this._estimatedSlidePeriod + MovingObjectLogic.SLIDE_CHAIN_BUFFER);
     }
 
-    private processMoveMessage(message: ObjectMoveUpdateMessage, fromQueue: boolean = false): void
+    private processMoveMessage(message: ObjectMoveUpdateMessage, fromQueue: boolean = false, takeOverLocation: IVector3D = null): void
     {
         if(!message || !this.object || !message.location) return;
 
-        if(this.shouldQueueMoveMessage(message))
+        if(takeOverLocation)
+        {
+            this._queuedMoveMessages = [];
+        }
+        else if(this.shouldQueueMoveMessage(message))
         {
             this.queueMoveMessage(message);
 
@@ -257,9 +282,9 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
         const hadActiveInterpolation = this.isInterpolating();
         const duration = this.getSlideDuration(message, fromQueue);
-        const startLocation = hadActiveInterpolation
+        const startLocation = takeOverLocation || (hadActiveInterpolation
             ? this.object.getLocation()
-            : message.location;
+            : message.location);
         const elapsed = Math.max(0, Math.min(duration, message.elapsed));
 
         this._location.assign(startLocation);
@@ -306,6 +331,85 @@ export class MovingObjectLogic extends RoomObjectLogicBase
         {
             this.object.setLocation(this._location);
         }
+    }
+
+    /*
+     * Where a move that has already begun (elapsed > 0) starts when it arrives
+     * during another: its own start, short of it by what is left of the move in
+     * progress. The object goes on from where it is drawn, and when the two
+     * starts differ (a vehicle turning about a point that is not its origin:
+     * the server gives the origin the new direction has) it is the point it
+     * turns about that goes on from where it is. Null when nothing is in
+     * progress, or the move follows an anchor.
+     */
+    private getTakeOverLocation(message: ObjectMoveUpdateMessage): IVector3D
+    {
+        if(!this.object || !message.location || !!message.anchorObject || !(message.elapsed > 0) || this._followObject || !this.isInterpolating()) return null;
+
+        const pendingEnd = this.getQueuedMovementTailLocation();
+
+        if(!pendingEnd) return null;
+
+        const location = new Vector3d();
+
+        location.assign(this.object.getLocation());
+        location.subtract(pendingEnd);
+        location.add(message.location);
+
+        return location;
+    }
+
+    /*
+     * A carried object (the rider of a vehicle that is a furni) is drawn at its
+     * offset from where its carrier is drawn, frame by frame, with no movement
+     * of its own. Its messages still say where it is for the room: that is
+     * where it is left when the carrier lets go, or is removed.
+     */
+    private setCarrier(carrier: IRoomObjectController, offset: IVector3D): void
+    {
+        if(!this.object) return;
+
+        const model = this.object.model;
+
+        if(!carrier || !carrier.logic)
+        {
+            if(!this._carrier) return;
+
+            this._carrier = null;
+            this._carrierOffset.assign(new Vector3d());
+
+            if(model) model.setValue(RoomObjectVariable.FIGURE_ATTACHED_FURNI, 0);
+
+            // a move of its own goes on from the next frame
+            this.object.setLocation(this._location);
+
+            return;
+        }
+
+        this._carrier = carrier;
+        this._carrierOffset.assign(offset || new Vector3d());
+
+        if(model && ((model.getValue<number>(RoomObjectVariable.FIGURE_ATTACHED_FURNI) || 0) !== carrier.id)) model.setValue(RoomObjectVariable.FIGURE_ATTACHED_FURNI, carrier.id);
+
+        this.followCarrier();
+    }
+
+    private followCarrier(): void
+    {
+        if(!this.object || !this._carrier) return;
+
+        if(!this._carrier.logic) return this.setCarrier(null, null);
+
+        const vector = MovingObjectLogic.TEMP_VECTOR;
+
+        vector.assign(this._carrier.getLocation());
+        vector.add(this._carrierOffset);
+
+        const locationOffset = this.getLocationOffset();
+
+        if(locationOffset) vector.add(locationOffset);
+
+        this.object.setLocation(vector);
     }
 
     private resetInterpolationState(): void

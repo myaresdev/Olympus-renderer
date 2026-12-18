@@ -1,3 +1,4 @@
+export * from './FloorMarkVisualization';
 export * from './RoomObjectSprite';
 export * from './RoomObjectSpriteVisualization';
 export * from './avatar';

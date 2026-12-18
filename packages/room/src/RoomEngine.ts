@@ -10,13 +10,14 @@ import { GetRoomManager } from './GetRoomManager';
 import { GetRoomMessageHandler } from './GetRoomMessageHandler';
 import { GetRoomObjectLogicFactory } from './GetRoomObjectLogicFactory';
 import { ImageResult } from './ImageResult';
+import { RoomFloorTrails } from './RoomFloorTrails';
 import { RoomInstance } from './RoomInstance';
 import { RoomObjectEventHandler } from './RoomObjectEventHandler';
 import { RoomVariableEnum } from './RoomVariableEnum';
-import { ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarGuideStatusUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, ObjectDataUpdateMessage, ObjectGroupBadgeUpdateMessage, ObjectHeightUpdateMessage, ObjectItemDataUpdateMessage, ObjectModelDataUpdateMessage, ObjectMoveUpdateMessage, ObjectRoomColorUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, ObjectStateUpdateMessage, RoomObjectUpdateMessage } from './messages';
+import { ObjectAvatarAttachUpdateMessage, ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarGuideStatusUpdateMessage, ObjectAvatarHabbiconUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOffsetUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarRiderUpdateMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, ObjectDataUpdateMessage, ObjectGroupBadgeUpdateMessage, ObjectHeightUpdateMessage, ObjectItemDataUpdateMessage, ObjectModelDataUpdateMessage, ObjectMoveUpdateMessage, ObjectRoomColorUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, ObjectStateUpdateMessage, RoomObjectUpdateMessage } from './messages';
 import { RoomLogic, RoomMapData } from './object';
 import { RoomRenderer } from './renderer';
-import { addSeatOffsets, assetSeatOffset, hasSeatOffsets, isInsideFootprint, ISeatOffset, RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener, SeatOffsetsByDirection } from './utils';
+import { addSeatOffsets, assetSeatOffset, hasSeatOffsets, IFloorTrailPoint, isInsideFootprint, ISeatOffset, RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener, SeatOffsetsByDirection } from './utils';
 
 export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineServices, IRoomManagerListener, IRoomContentListener, IUpdateReceiver
 {
@@ -42,6 +43,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
     private _roomManager: IRoomManager = GetRoomManager();
 
     private _roomObjectEventHandler: RoomObjectEventHandler = new RoomObjectEventHandler(this);
+    private _floorTrails: RoomFloorTrails = null;
     private _imageObjectIdBank: NumberBank = new NumberBank(1000);
     private _imageCallbacks: Map<string, IGetImageListener[]> = new Map();
     private _thumbnailObjectIdBank: NumberBank = new NumberBank(1000);
@@ -174,6 +176,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
             existing.dispose();
         }
+
+        if(this._floorTrails) this._floorTrails.removeRoom(roomId);
 
         for(const key of Array.from(this._areaHideHoleCounts.keys()))
         {
@@ -884,6 +888,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         this.processPendingFurniture();
 
         this._roomManager.update(time, update);
+
+        if(this._floorTrails) this._floorTrails.update(time);
 
         this.updateRoomCameras(time);
 
@@ -1764,6 +1770,8 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
     public removeRoomObjectUser(roomId: number, objectId: number): void
     {
+        if(this._floorTrails) this._floorTrails.removeUnit(roomId, objectId);
+
         return this.removeRoomObject(roomId, objectId, RoomObjectCategory.UNIT);
     }
 
@@ -2070,12 +2078,18 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(!best) return { x: 0, y: 0 };
 
+        return this.seatOffsetOf(best);
+    }
+
+    /* Where this furni draws its sitters, the way it faces now. */
+    private seatOffsetOf(object: IRoomObject): ISeatOffset
+    {
         const custom = {
-            x: (best.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_X) || 0),
-            y: (best.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_Y) || 0)
+            x: (object.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_X) || 0),
+            y: (object.model.getValue<number>(RoomObjectVariable.FURNITURE_CUSTOM_OFFSET_Y) || 0)
         };
 
-        return addSeatOffsets(custom, assetSeatOffset(best.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS), this.seatDirection(best)));
+        return addSeatOffsets(custom, assetSeatOffset(object.model.getValue<SeatOffsetsByDirection>(RoomObjectVariable.FURNITURE_SEAT_OFFSETS), this.seatDirection(object)));
     }
 
     /* Degrees the furni faces for its seats: the server's last word, which the object reaches only after the rotation bounce. */
@@ -2106,8 +2120,11 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(!model) return;
 
+        /* A unit carried by a furni (the status action "att") sits on it wherever it is drawn: mid-slide the furni is between tiles, and no footprint has the unit's. */
+        const carrierId = (model.getValue<number>(RoomObjectVariable.FIGURE_ATTACHED_FURNI) || 0);
+        const carrier = (carrierId ? this.getRoomObjectFloor(roomId, carrierId) : null);
         const location = user.getLocation();
-        const offset = this.seatOffsetAt(roomId, Math.floor(location.x), Math.floor(location.y));
+        const offset = (carrier?.model ? this.seatOffsetOf(carrier) : this.seatOffsetAt(roomId, Math.floor(location.x), Math.floor(location.y)));
 
         if((model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_X) || 0) === offset.x && (model.getValue<number>(RoomObjectVariable.FIGURE_CUSTOM_OFFSET_Y) || 0) === offset.y) return;
 
@@ -2275,6 +2292,80 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         {
             GetEventDispatcher().dispatchEvent(new RoomToObjectOwnAvatarMoveEvent(RoomToObjectOwnAvatarMoveEvent.ROAME_MOVE_TO, targetLocation));
         }
+
+        return true;
+    }
+
+    /* The unit drawn x, y percent of a tile away from its tile, reached in duration ms: the status action "ofs". */
+    public updateRoomObjectUserOffset(roomId: number, objectId: number, x: number, y: number, duration: number = 0): boolean
+    {
+        const object = this.getRoomObjectUser(roomId, objectId);
+
+        if(!object) return false;
+
+        object.processUpdateMessage(new ObjectAvatarOffsetUpdateMessage(x, y, duration));
+
+        return true;
+    }
+
+    /* The avatar of the unit drawn away from its place inside its effect, percent of a tile ahead, to the right and up: the status action "rid". */
+    public updateRoomObjectUserRider(roomId: number, objectId: number, ahead: number, right: number, up: number): boolean
+    {
+        const object = this.getRoomObjectUser(roomId, objectId);
+
+        if(!object) return false;
+
+        object.processUpdateMessage(new ObjectAvatarRiderUpdateMessage(ahead, right, up));
+
+        return true;
+    }
+
+    /*
+     * The unit carried by the floor object furniId: drawn x, y tiles from where the object is drawn and z above it, frame by
+     * frame, until its next status. No object (0) lets go of it: the status action "att", and every status without one.
+     */
+    public updateRoomObjectUserAttachment(roomId: number, objectId: number, furniId: number, x: number = 0, y: number = 0, z: number = 0): boolean
+    {
+        const object = this.getRoomObjectUser(roomId, objectId);
+
+        if(!object) return false;
+
+        const carrier = ((furniId > 0) ? this.getRoomObjectFloor(roomId, furniId) : null);
+
+        if(!carrier)
+        {
+            if(furniId > 0) NitroLogger.warn(`Unit ${ objectId } is said to be carried by floor object ${ furniId }, which is not in the room: drawn where its status says`);
+
+            if(!(object.model.getValue<number>(RoomObjectVariable.FIGURE_ATTACHED_FURNI) > 0)) return false;
+
+            object.processUpdateMessage(new ObjectAvatarAttachUpdateMessage());
+        }
+        else
+        {
+            object.processUpdateMessage(new ObjectAvatarAttachUpdateMessage(carrier, new Vector3d(x, y, z)));
+        }
+
+        this.syncSeatOffset(roomId, object);
+
+        return !!carrier;
+    }
+
+    /* The unit leaves marks on the floor at these points while it moves, none with null: the status action "trl". */
+    public updateRoomObjectUserTrail(roomId: number, objectId: number, points: IFloorTrailPoint[]): boolean
+    {
+        if(!points || !points.length)
+        {
+            if(this._floorTrails) this._floorTrails.setTrail(roomId, objectId, null);
+
+            return true;
+        }
+
+        if(!this.getRoomObjectUser(roomId, objectId)) return false;
+
+        // made on the first trail: a room without one never pays for it
+        if(!this._floorTrails) this._floorTrails = new RoomFloorTrails(this);
+
+        this._floorTrails.setTrail(roomId, objectId, points);
 
         return true;
     }

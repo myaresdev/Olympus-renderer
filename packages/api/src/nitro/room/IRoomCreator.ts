@@ -42,6 +42,10 @@ export interface IRoomCreator
     rollRoomObjectFloor(roomId: number, objectId: number, location: IVector3D, targetLocation: IVector3D, duration?: number, direction?: IVector3D, elapsed?: number, anchorObject?: IRoomObjectController, anchorOffset?: IVector3D): void;
     addRoomObjectUser(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, headDirection: number, type: number, figure: string): boolean;
     updateRoomObjectUserLocation(roomId: number, objectId: number, location: IVector3D, targetLocation: IVector3D, canStandUp?: boolean, baseY?: number, direction?: IVector3D, headDirection?: number, skipLocationFix?: boolean, isSlide?: boolean, duration?: number): boolean;
+    updateRoomObjectUserOffset(roomId: number, objectId: number, x: number, y: number, duration?: number): boolean;
+    updateRoomObjectUserRider(roomId: number, objectId: number, ahead: number, right: number, up: number): boolean;
+    updateRoomObjectUserAttachment(roomId: number, objectId: number, furniId: number, x?: number, y?: number, z?: number): boolean;
+    updateRoomObjectUserTrail(roomId: number, objectId: number, points: { ahead: number, right: number }[]): boolean;
     updateRoomObjectUserAction(roomId: number, objectId: number, action: string, value: number, parameter?: string): boolean;
     updateRoomObjectUserFigure(roomId: number, objectId: number, figure: string, gender?: string, subType?: string, isRiding?: boolean): boolean;
     updateRoomObjectUserFlatControl(roomId: number, objectId: number, level: string): boolean;

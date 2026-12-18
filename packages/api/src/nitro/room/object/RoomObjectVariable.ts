@@ -101,6 +101,15 @@ export class RoomObjectVariable
     /* Percent of a tile, copied from the seat or bed the avatar is on. */
     public static FIGURE_CUSTOM_OFFSET_X: string = 'figure_custom_offset_x';
     public static FIGURE_CUSTOM_OFFSET_Y: string = 'figure_custom_offset_y';
+    /* Percent of a tile the server moves the drawing of a unit by (status action "ofs"), as it is at this frame. */
+    public static FIGURE_UNIT_OFFSET_X: string = 'figure_unit_offset_x';
+    public static FIGURE_UNIT_OFFSET_Y: string = 'figure_unit_offset_y';
+    /* Percent of a tile the avatar is drawn away from its place inside its effect (status action "rid"): ahead, to the right, up. */
+    public static FIGURE_RIDER_AHEAD: string = 'figure_rider_ahead';
+    public static FIGURE_RIDER_RIGHT: string = 'figure_rider_right';
+    public static FIGURE_RIDER_UP: string = 'figure_rider_up';
+    /* Id of the floor object that carries the unit (status action "att"); 0 or absent for none. */
+    public static FIGURE_ATTACHED_FURNI: string = 'figure_attached_furni';
     public static FURNITURE_WIRED_CLICK_THROUGH: string = 'furniture_wired_click_through';
     public static FURNITURE_CONF_INVIS_HIDDEN: string = 'furniture_conf_invis_hidden';
     public static FURNITURE_AREA_HIDE_HIDDEN: string = 'furniture_area_hide_hidden';

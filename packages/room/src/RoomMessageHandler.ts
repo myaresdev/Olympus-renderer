@@ -7,7 +7,7 @@ import { GetRoomEngine } from './GetRoomEngine';
 import { RoomVariableEnum } from './RoomVariableEnum';
 import { ObjectRoomMapUpdateMessage } from './messages';
 import { RoomPlaneParser } from './object/RoomPlaneParser';
-import { FurnitureStackingHeightMap, LegacyWallGeometry } from './utils';
+import { FurnitureStackingHeightMap, IFloorTrailPoint, IUnitAttachment, LegacyWallGeometry, parseFloorTrail, parseMoveDuration, parseRiderOffset, parseUnitAttachment, parseUnitOffset } from './utils';
 
 const ROOM_OWN_OBJECT_ID = -1;
 
@@ -1544,11 +1544,13 @@ export class RoomMessageHandler
 
             if(status.didMove) goal = new Vector3d(status.targetX, status.targetY, status.targetZ);
 
-            this.trackRoomUserWalkStatus(status);
+            const moveDuration = RoomMessageHandler.moveDuration(status);
+
+            this.trackRoomUserWalkStatus(status, moveDuration);
 
             if(!this.shouldSuppressWiredStatusLocation(status))
             {
-                this._roomEngine.updateRoomObjectUserLocation(this._currentRoomId, status.id, location, goal, status.canStandUp, height, direction, status.headDirection);
+                this._roomEngine.updateRoomObjectUserLocation(this._currentRoomId, status.id, location, goal, status.canStandUp, height, direction, status.headDirection, false, false, moveDuration);
             }
 
             this._roomEngine.updateRoomObjectUserFlatControl(this._currentRoomId, status.id, null);
@@ -1572,6 +1574,8 @@ export class RoomMessageHandler
             let swimUpdate = false;
             let jumpPosture = null;
             let jumpParameter = '';
+            let trail: IFloorTrailPoint[] = null;
+            let attachment: IUnitAttachment = null;
 
             if(status.actions && status.actions.length)
             {
@@ -1607,7 +1611,28 @@ export class RoomMessageHandler
                             postureType = action.action;
                             parameter = action.value;
                             break;
+                        case 'ofs': {
+                            const offset = parseUnitOffset(action.value);
+
+                            if(offset) this._roomEngine.updateRoomObjectUserOffset(this._currentRoomId, status.id, offset.x, offset.y, offset.duration);
+
+                            break;
+                        }
+                        case 'rid': {
+                            const rider = parseRiderOffset(action.value);
+
+                            if(rider) this._roomEngine.updateRoomObjectUserRider(this._currentRoomId, status.id, rider.ahead, rider.right, rider.up);
+
+                            break;
+                        }
+                        case 'dur': break;
+                        case 'trl':
+                            trail = parseFloorTrail(action.value);
+                            break;
                         case 'trd': break;
+                        case 'att':
+                            attachment = parseUnitAttachment(action.value);
+                            break;
                         case 'jmp':
                         case 'jmp-in':
                         case 'jmp-out':
@@ -1625,6 +1650,13 @@ export class RoomMessageHandler
                     }
                 }
             }
+
+            // the trail lasts until the unit's next status: one without "trl" ends it
+            this._roomEngine.updateRoomObjectUserTrail(this._currentRoomId, status.id, trail);
+
+            // so does the furni that carries the unit: one without "att" leaves it where this status says
+            if(attachment) this._roomEngine.updateRoomObjectUserAttachment(this._currentRoomId, status.id, attachment.id, attachment.x, attachment.y, (height || 0));
+            else this._roomEngine.updateRoomObjectUserAttachment(this._currentRoomId, status.id, 0);
 
             if(!moveUpdate && swimUpdate)
             {
@@ -1654,7 +1686,23 @@ export class RoomMessageHandler
         this.updateGuideMarker();
     }
 
-    private trackRoomUserWalkStatus(status: RoomUnitStatusMessage): void
+    /* How long the unit takes to reach the tile of its "mv": the status action "dur", else the classic half second. */
+    private static moveDuration(status: RoomUnitStatusMessage): number
+    {
+        for(const action of (status.actions || []))
+        {
+            if(action && (action.action === 'dur'))
+            {
+                const duration = parseMoveDuration(action.value);
+
+                if(duration !== null) return duration;
+            }
+        }
+
+        return RoomMessageHandler.ROOM_USER_WALK_DURATION;
+    }
+
+    private trackRoomUserWalkStatus(status: RoomUnitStatusMessage, duration: number = RoomMessageHandler.ROOM_USER_WALK_DURATION): void
     {
         if(!status) return;
 
@@ -1665,7 +1713,7 @@ export class RoomMessageHandler
                 targetX: status.targetX,
                 targetY: status.targetY,
                 targetZ: status.targetZ,
-                duration: RoomMessageHandler.ROOM_USER_WALK_DURATION
+                duration
             });
 
             return;
