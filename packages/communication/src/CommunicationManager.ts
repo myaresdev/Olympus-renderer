@@ -39,9 +39,19 @@ export class CommunicationManager implements ICommunicationManager
         }
     }
 
+    /**
+     * The handshake carries a fingerprint of the machine that takes a fifth of a second of the page's thread. Asked
+     * for here it is ready when the socket opens: init() does while the socket connects, and a page that loads the
+     * client ahead of the visit can do it earlier still.
+     */
+    public prepareHandshake(): void
+    {
+        this._machineIdPromise ??= this.generateMachineID();
+    }
+
     private async sendHandshake(): Promise<void>
     {
-        if(!this._machineIdPromise) this._machineIdPromise = this.generateMachineID();
+        this.prepareHandshake();
 
         const machineId = await this._machineIdPromise;
 
@@ -149,6 +159,8 @@ export class CommunicationManager implements ICommunicationManager
             this._connection.addMessageEvent(disconnectEvent);
 
             this._connection.init(GetConfiguration().getValue<string>('socket.url'));
+            // After the socket has started connecting: the fingerprint then overlaps the connection instead of following it.
+            this.prepareHandshake();
         });
     }
 
