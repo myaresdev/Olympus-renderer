@@ -1,4 +1,5 @@
 import { IMessageDataWrapper, IMessageParser } from '@olympus/api';
+import { readBadgeSlots } from '../../inventory/badges/BadgeSlots';
 
 export class UserCurrentBadgesParser implements IMessageParser
 {
@@ -19,17 +20,7 @@ export class UserCurrentBadgesParser implements IMessageParser
 
         this._userId = wrapper.readInt();
 
-        let totalBadges = wrapper.readInt();
-
-        while(totalBadges > 0)
-        {
-            const slotId = wrapper.readInt();
-            const badgeCode = wrapper.readString();
-
-            this._badges.push(badgeCode);
-
-            totalBadges--;
-        }
+        this._badges = readBadgeSlots(wrapper);
 
         return true;
     }
@@ -39,6 +30,7 @@ export class UserCurrentBadgesParser implements IMessageParser
         return this._userId;
     }
 
+    /** Indexed by slot: the badge worn in slot 1 is at index 0, a free slot is ''. */
     public get badges(): string[]
     {
         return this._badges;

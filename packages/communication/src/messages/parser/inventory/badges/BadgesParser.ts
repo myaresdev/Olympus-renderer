@@ -1,5 +1,6 @@
 ﻿import { IAdvancedMap, IMessageDataWrapper, IMessageParser } from '@olympus/api';
 import { AdvancedMap } from '@olympus/utils';
+import { readBadgeSlots } from './BadgeSlots';
 
 export class BadgesParser implements IMessageParser
 {
@@ -38,17 +39,7 @@ export class BadgesParser implements IMessageParser
             count--;
         }
 
-        count = wrapper.readInt();
-
-        while(count > 0)
-        {
-            const badgeSlot = wrapper.readInt();
-            const badgeCode = wrapper.readString();
-
-            this._activeBadgeCodes.push(badgeCode);
-
-            count--;
-        }
+        this._activeBadgeCodes = readBadgeSlots(wrapper);
 
         return true;
     }
@@ -62,6 +53,7 @@ export class BadgesParser implements IMessageParser
         return this._allBadgeCodes;
     }
 
+    /** Indexed by slot: the badge worn in slot 1 is at index 0, a free slot is ''. */
     public getActiveBadgeCodes(): string[]
     {
         return this._activeBadgeCodes;
