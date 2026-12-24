@@ -2729,7 +2729,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return result;
     }
 
-    public dispatchMouseEvent(canvasId: number, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, buttonDown: boolean): void
+    public dispatchMouseEvent(canvasId: number, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, buttonDown: boolean, isTouch: boolean = false): void
     {
         const canvas = this.getRoomInstanceRenderingCanvas(this._activeRoomId, canvasId);
 
@@ -2752,7 +2752,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         }
         else
         {
-            if(!this.handleRoomDragging(canvas, x, y, type, altKey, ctrlKey, shiftKey))
+            if(!this.handleRoomDragging(canvas, x, y, type, altKey, ctrlKey, shiftKey, isTouch))
             {
                 if(!canvas.handleMouseEvent(x, y, type, altKey, ctrlKey, shiftKey, buttonDown))
                 {
@@ -2785,11 +2785,13 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         this._activeRoomActiveCanvasMouseY = y;
     }
 
-    private handleRoomDragging(canvas: IRoomRenderingCanvas, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean): boolean
+    private handleRoomDragging(canvas: IRoomRenderingCanvas, x: number, y: number, type: string, altKey: boolean, ctrlKey: boolean, shiftKey: boolean, isTouch: boolean = false): boolean
     {
         const selectedData = this.getSelectedRoomObjectData(this._activeRoomId);
 
-        if(selectedData &&
+        // A finger never hovers: dragging it is the only way to carry the furni being placed or moved,
+        // so it must not pan the room. A mouse carries the furni by hovering and keeps the room drag.
+        if(isTouch && selectedData &&
             ((selectedData.operation === RoomObjectOperationType.OBJECT_PLACE) ||
             (selectedData.operation === RoomObjectOperationType.OBJECT_MOVE) ||
             (selectedData.operation === RoomObjectOperationType.OBJECT_MOVE_TO)))
