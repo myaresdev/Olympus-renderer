@@ -18801,6 +18801,14 @@
     {
       "direction": "client_to_server",
       "side": "typescript",
+      "header": 9490,
+      "symbol": "SECURITY_TICKET_PREPARE",
+      "path": "packages/communication/src/messages/outgoing/handshake/PrepareLoginMessageComposer.ts",
+      "reason": "Header is registered only by the Nitro Renderer packet registry"
+    },
+    {
+      "direction": "client_to_server",
+      "side": "typescript",
       "header": 9510,
       "symbol": "REQUEST_EVENTS_SCHEDULE",
       "path": "packages/communication/src/messages/outgoing/events/RequestEventsScheduleComposer.ts",

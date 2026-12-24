@@ -268,6 +268,16 @@ export class RoomSessionManager implements IRoomSessionManager, IRoomHandlerList
 
     public tryRestoreSession(): boolean
     {
+        const communication = GetCommunication();
+
+        // A session signed in ahead of the visit enters no room until it is online: the server would refuse it.
+        if(communication.loginDeferred)
+        {
+            communication.afterLogin(() => this.tryRestoreSession());
+
+            return false;
+        }
+
         try
         {
             const storedRoomId = sessionStorage.getItem(STORAGE_KEY_ROOM_ID);

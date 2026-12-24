@@ -4,7 +4,7 @@ import { GetEventDispatcher, NitroEventType, SocketReauthenticatedEvent } from '
 import { GetTickerTime, NitroLogger } from '@olympus/utils';
 import { OlympusMessages } from './OlympusMessages';
 import { SocketConnection } from './SocketConnection';
-import { AuthenticatedEvent, ClientHelloMessageComposer, ClientPingEvent, DisconnectReasonEvent, InfoRetrieveMessageComposer, PongMessageComposer, SSOTicketMessageComposer, UniqueIDMessageComposer } from './messages';
+import { AuthenticatedEvent, ClientHelloMessageComposer, ClientPingEvent, DisconnectReasonEvent, InfoRetrieveMessageComposer, PongMessageComposer, PrepareLoginMessageComposer, SSOTicketMessageComposer, UniqueIDMessageComposer } from './messages';
 import { Thumbmark } from '@thumbmarkjs/thumbmarkjs';
 
 export class CommunicationManager implements ICommunicationManager
@@ -22,6 +22,9 @@ export class CommunicationManager implements ICommunicationManager
     private _machineIdPromise: Promise<string> = null;
     private _initResolved: boolean = false;
     private _recoveryToken: string = '';
+    private _loginDeferred: boolean = false;
+    private _ticketHeld: boolean = false;
+    private _loginWaiters: (() => void)[] = [];
 
     private async generateMachineID(): Promise<string>
     {
@@ -59,10 +62,64 @@ export class CommunicationManager implements ICommunicationManager
         // Send the machine fingerprint (UniqueID) BEFORE the SSO ticket so the server
         // has the machineId available when it processes the login in Habbo.connect().
         this._connection.send(new UniqueIDMessageComposer(machineId, '', ''));
+
+        if(this._loginDeferred)
+        {
+            this._ticketHeld = true;
+            this._connection.send(new PrepareLoginMessageComposer(GetConfiguration().getValue('sso.ticket', null)));
+
+            return;
+        }
+
+        this.sendTicket();
+    }
+
+    private sendTicket(): void
+    {
         this._connection.send(new SSOTicketMessageComposer(
             GetConfiguration().getValue('sso.ticket', null),
             GetTickerTime(),
             this._recoveryToken));
+    }
+
+    /**
+     * Before init(): the socket signs in without the session going online, until completeLogin(). An emulator
+     * that does not know the prepared ticket ignores it, and the ticket sent by completeLogin() is then the login.
+     */
+    public deferLogin(): void
+    {
+        this._loginDeferred = true;
+    }
+
+    public completeLogin(): void
+    {
+        if(!this._loginDeferred) return;
+
+        this._loginDeferred = false;
+
+        if(this._ticketHeld)
+        {
+            this._ticketHeld = false;
+            this.sendTicket();
+        }
+
+        const waiters = this._loginWaiters;
+
+        this._loginWaiters = [];
+
+        for(const waiter of waiters) waiter();
+    }
+
+    public get loginDeferred(): boolean
+    {
+        return this._loginDeferred;
+    }
+
+    /** Runs what needs the session online, at once or right after completeLogin() has sent the ticket. */
+    public afterLogin(callback: () => void): void
+    {
+        if(this._loginDeferred) this._loginWaiters.push(callback);
+        else callback();
     }
 
     constructor()
@@ -201,6 +258,9 @@ export class CommunicationManager implements ICommunicationManager
         }
         this._messageEvents = [];
         this._recoveryToken = '';
+        this._loginDeferred = false;
+        this._ticketHeld = false;
+        this._loginWaiters = [];
     }
 
     protected startPong(): void

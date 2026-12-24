@@ -285,6 +285,7 @@ export class OutgoingHeader
     public static MYSTERYBOX_OPEN_TROPHY = 3074;
     public static SECURITY_MACHINE = 2490;
     public static SECURITY_TICKET = 2419;
+    public static SECURITY_TICKET_PREPARE = 9490;
     public static TRADE = 1481;
     public static TRADE_ACCEPT = 3863;
     public static TRADE_CANCEL = 2341;

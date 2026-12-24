@@ -5,6 +5,7 @@ export * from './DisconnectMessageComposer';
 export * from './InfoRetrieveMessageComposer';
 export * from './InitDiffieHandshakeMessageComposer';
 export * from './PongMessageComposer';
+export * from './PrepareLoginMessageComposer';
 export * from './SSOTicketMessageComposer';
 export * from './UniqueIDMessageComposer';
 export * from './VersionCheckMessageComposer';
